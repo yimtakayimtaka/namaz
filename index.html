@@ -251,7 +251,7 @@
             min-height: 44px;
         }
 
-        /* Prayer Timeline Viewport */
+        /* Prayer Timeline Viewport: Unified Scrollable 3-Slot Centered Focus (Portrait & Landscape) */
         .tiles-viewport {
             flex: 1 1 auto;
             min-height: 0;
@@ -273,80 +273,6 @@
             display: flex;
             flex-direction: column;
             gap: 8px;
-            min-height: 100%;
-        }
-
-        /* In Portrait (Vertical): all 5 namaz fill the screen evenly */
-        @media (orientation: portrait) {
-            .app-shell {
-                max-width: 100vw;
-                padding:
-                    calc(8px + env(safe-area-inset-top, 0px))
-                    calc(8px + env(safe-area-inset-right, 0px))
-                    calc(8px + env(safe-area-inset-bottom, 0px))
-                    calc(8px + env(safe-area-inset-left, 0px));
-                gap: 8px;
-            }
-            .tiles-viewport {
-                overflow-y: hidden;
-            }
-            .timeline-track {
-                height: 100%;
-                padding-top: 0 !important;
-                padding-bottom: 0 !important;
-                justify-content: space-between;
-                gap: 8px;
-            }
-            .prayer-tile {
-                flex: 1 1 0;
-                height: auto !important;
-                min-height: 0;
-                padding: 8px;
-                gap: 10px;
-                border-radius: 22px;
-            }
-            .hero {
-                padding: 14px 18px;
-                border-radius: 22px;
-            }
-            .hero-kicker {
-                font-size: 1.05rem;
-            }
-            .badge-tmr {
-                font-size: 0.95rem;
-                padding: 3px 10px;
-            }
-            .hero-prayer-name {
-                font-size: clamp(2.4rem, 9.5vw, 3.8rem);
-            }
-            .hero-prayer-time {
-                font-size: clamp(1.85rem, 6.8vw, 2.6rem);
-            }
-            .countdown-val {
-                font-size: clamp(2.5rem, 9.8vw, 3.9rem);
-            }
-            .tz-label {
-                font-size: 1.05rem;
-            }
-            .tile-left {
-                padding: 8px 16px;
-                border-radius: 16px;
-            }
-            .tile-name {
-                font-size: clamp(3rem, 12vw, 5.2rem);
-            }
-            .tile-time-box {
-                padding: 8px 20px;
-                border-radius: 16px;
-                min-width: clamp(190px, 44vw, 320px);
-            }
-            .tile-time {
-                font-size: clamp(3.3rem, 13.5vw, 5.8rem);
-            }
-            .pill {
-                font-size: 0.95rem;
-                padding: 4px 12px;
-            }
         }
 
         /* Prayer Tile: Separate Left Name Box + Right Time Box */
@@ -405,7 +331,7 @@
         }
 
         .tile-name {
-            font-size: clamp(2rem, 8.8vw, 3.2rem);
+            font-size: clamp(1.85rem, 4.8vw, 2.8rem);
             font-weight: 900;
             line-height: 1.02;
             color: var(--text-primary);
@@ -453,7 +379,7 @@
             border-radius: 13px;
             background: linear-gradient(180deg, rgba(7, 17, 14, 0.95) 0%, rgba(12, 28, 23, 0.95) 100%);
             border: 1px solid rgba(235, 203, 108, 0.28);
-            min-width: clamp(138px, 38vw, 210px);
+            min-width: clamp(150px, 24vw, 220px);
         }
 
         .prayer-tile.is-next .tile-time-box {
@@ -464,7 +390,7 @@
         .tile-time {
             font-family: var(--font-mono);
             font-variant-numeric: tabular-nums;
-            font-size: clamp(2.2rem, 10vw, 3.6rem);
+            font-size: clamp(2.1rem, 5.4vw, 3.3rem);
             font-weight: 900;
             color: #ffffff;
             letter-spacing: -0.02em;
@@ -475,18 +401,6 @@
             background: linear-gradient(180deg, #ffffff 10%, var(--accent-bright) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-        }
-
-        @media (orientation: landscape) {
-            .tile-name {
-                font-size: clamp(1.85rem, 4.8vw, 2.8rem);
-            }
-            .tile-time {
-                font-size: clamp(2.1rem, 5.4vw, 3.3rem);
-            }
-            .tile-time-box {
-                min-width: clamp(150px, 24vw, 220px);
-            }
         }
 
         .recenter-btn {
@@ -609,6 +523,15 @@
         }
 
         @media (orientation: portrait) {
+            .app-shell {
+                max-width: 100vw;
+                padding:
+                    calc(8px + env(safe-area-inset-top, 0px))
+                    calc(8px + env(safe-area-inset-right, 0px))
+                    calc(8px + env(safe-area-inset-bottom, 0px))
+                    calc(8px + env(safe-area-inset-left, 0px));
+                gap: 8px;
+            }
             .bottombar {
                 flex-direction: column;
                 align-items: stretch;
@@ -1172,7 +1095,7 @@
             <button id="btnDismissBanner" type="button" onclick="hideStatusBanner()">Dismiss</button>
         </div>
 
-        <!-- Prayer Timeline: 5 Namaz in Portrait, 3 Centered Scrollable in Landscape -->
+        <!-- Prayer Timeline: Unified Scrollable 3-Slot Centered Focus -->
         <main id="tilesViewport" class="tiles-viewport"></main>
 
         <!-- Bottom Bar: Large Clock Bottom-Left, Large Buttons Bottom-Right -->
@@ -1732,10 +1655,6 @@
             return isNaN(tzVal) ? 0 : tzVal;
         }
 
-        function isLandscapeMode() {
-            return window.matchMedia('(orientation: landscape)').matches;
-        }
-
         /* =====================================================================
            3. SCREEN WAKE LOCK (KEEP SCREEN/AZAN ALIVE)
         ===================================================================== */
@@ -2196,13 +2115,9 @@
         }
 
         /* =====================================================================
-           6. RESPONSIVE TIMELINE: 5 NAMAZ (PORTRAIT) / 3 CENTERED (LANDSCAPE)
+           6. UNIFIED SCROLLABLE 3-SLOT CENTERED TIMELINE (PORTRAIT & LANDSCAPE)
         ===================================================================== */
         function applyThreeSlotMetrics(viewport) {
-            if (!isLandscapeMode()) {
-                viewport.style.removeProperty('--slot-height');
-                return 0;
-            }
             const h = viewport.clientHeight || window.innerHeight * 0.62;
             const gap = 8;
             const slotHeight = Math.max(88, Math.floor((h - gap * 2) / 3));
@@ -2217,7 +2132,7 @@
         }
 
         function scrollViewportToUid(viewport, uid, smooth) {
-            if (!viewport || !uid || !isLandscapeMode()) return;
+            if (!viewport || !uid) return;
             const target = viewport.querySelector('[data-uid="' + uid + '"]');
             if (!target) return;
             const desiredTop = target.offsetTop - Math.max(0, (viewport.clientHeight - target.offsetHeight) / 2);
@@ -2268,7 +2183,6 @@
         function renderFrame(forceRebuild) {
             const now = new Date();
             const tz = getEffectiveTz();
-            const landscape = isLandscapeMode();
 
             const hh = String(now.getHours()).padStart(2, '0');
             const mm = String(now.getMinutes()).padStart(2, '0');
@@ -2352,34 +2266,30 @@
                 return buildTile(p, tVal, 'today_' + p.key, isNext, isPast, false);
             }).join('');
 
-            const tomorrowHtml = landscape
-                ? NAMAZ_ONLY.map(p => {
-                    const tVal = tomorrowTimes[p.key];
-                    const isNext = isTomorrowTarget && p.key === 'fajr';
-                    return buildTile(p, tVal, 'tmr_' + p.key, isNext, false, true);
-                }).join('')
-                : '';
+            const tomorrowHtml = NAMAZ_ONLY.map(p => {
+                const tVal = tomorrowTimes[p.key];
+                const isNext = isTomorrowTarget && p.key === 'fajr';
+                return buildTile(p, tVal, 'tmr_' + p.key, isNext, false, true);
+            }).join('');
 
             const existingTrack = viewport.querySelector('.timeline-track');
-            const signature = (landscape ? 'L' : 'P') + '|' + getLang() + '|' + todayHtml + '||' + tomorrowHtml;
+            const signature = getLang() + '|' + todayHtml + '||' + tomorrowHtml;
             const prevScrollTop = viewport.scrollTop;
 
             if (forceRebuild || !existingTrack || existingTrack.dataset.sig !== encodeURIComponent(signature)) {
                 viewport.innerHTML =
                     `<div class="timeline-track" data-sig="${encodeURIComponent(signature)}">${todayHtml}${tomorrowHtml}</div>` +
-                    (landscape ? `<button id="recenterBtn" type="button" class="recenter-btn ${userManualScroll ? '' : 'hidden'}" onclick="recenterOnNext()">${t('centerNext')}</button>` : '');
+                    `<button id="recenterBtn" type="button" class="recenter-btn ${userManualScroll ? '' : 'hidden'}" onclick="recenterOnNext()">${t('centerNext')}</button>`;
                 applyThreeSlotMetrics(viewport);
 
-                if (landscape) {
-                    if (userManualScroll && existingTrack) {
-                        programmaticScroll = true;
-                        viewport.scrollTop = prevScrollTop;
-                        setTimeout(() => { programmaticScroll = false; }, 100);
-                    } else {
-                        scrollViewportToUid(viewport, targetUid, false);
-                    }
+                if (userManualScroll && existingTrack) {
+                    programmaticScroll = true;
+                    viewport.scrollTop = prevScrollTop;
+                    setTimeout(() => { programmaticScroll = false; }, 100);
+                } else {
+                    scrollViewportToUid(viewport, targetUid, false);
                 }
-            } else if (landscape && uidChanged && !userManualScroll) {
+            } else if (uidChanged && !userManualScroll) {
                 applyThreeSlotMetrics(viewport);
                 scrollViewportToUid(viewport, targetUid, true);
             }
@@ -2430,7 +2340,7 @@
             const viewport = document.getElementById('tilesViewport');
             if (viewport) {
                 viewport.addEventListener('scroll', () => {
-                    if (programmaticScroll || !isLandscapeMode()) return;
+                    if (programmaticScroll) return;
                     userManualScroll = true;
                     const btn = document.getElementById('recenterBtn');
                     if (btn) btn.classList.remove('hidden');
@@ -2447,7 +2357,10 @@
                 const ro = new ResizeObserver(() => {
                     clearTimeout(resizeGuardTimer);
                     resizeGuardTimer = setTimeout(() => {
-                        renderFrame(true);
+                        applyThreeSlotMetrics(viewport);
+                        if (!userManualScroll) {
+                            scrollViewportToUid(viewport, centeredPrayerUid, false);
+                        }
                     }, 120);
                 });
                 ro.observe(viewport);
@@ -2455,7 +2368,7 @@
                 window.addEventListener('resize', () => {
                     clearTimeout(resizeGuardTimer);
                     resizeGuardTimer = setTimeout(() => {
-                        renderFrame(true);
+                        if (viewport) applyThreeSlotMetrics(viewport);
                     }, 120);
                 });
             }
