@@ -6,23 +6,26 @@
     <title>Namaz &amp; Azan Clock</title>
     <style>
         /* =====================================================================
-           DESIGN TOKENS & MOBILE-FIRST LAYOUT (ZERO EXTERNAL DEPENDENCIES)
+           DESIGN TOKENS & ISLAMIC GRADIENT AESTHETIC (ZERO EXTERNAL DEPS)
         ===================================================================== */
         :root {
-            --bg-shell: #0b141a;
-            --bg-surface: #111b21;
-            --bg-surface-alt: #0e161b;
-            --bg-control: #202c33;
-            --bg-control-hover: #2a3942;
-            --border-subtle: #222e35;
-            --border-control: #2f3d44;
-            --text-primary: #e9edef;
-            --text-secondary: #aebac1;
-            --text-muted: #8696a0;
-            --accent-dark: #075e54;
-            --accent-mid: #064e46;
-            --accent: #27ae60;
-            --accent-bright: #2ecc71;
+            --bg-shell: #050d0b;
+            --bg-surface: #0c1b17;
+            --bg-surface-alt: #08120f;
+            --bg-control: #152b25;
+            --bg-control-hover: #1d3a32;
+            --border-subtle: rgba(235, 203, 108, 0.18);
+            --border-control: rgba(235, 203, 108, 0.34);
+            --text-primary: #f5f9f7;
+            --text-secondary: #c1d4cd;
+            --text-muted: #849d94;
+            --accent-dark: #065245;
+            --accent-mid: #0c6e5c;
+            --accent: #1fa65a;
+            --accent-bright: #34d37a;
+            --gold: #ebcb6c;
+            --gold-bright: #fff0b8;
+            --gold-soft: rgba(235, 203, 108, 0.18);
             --danger: #dc2626;
             --warn: #f59e0b;
             --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -41,26 +44,68 @@
             max-height: 100dvh;
             overflow: hidden;
             background-color: var(--bg-shell);
+            background-image:
+                radial-gradient(ellipse at 50% -8%, rgba(235, 203, 108, 0.2), transparent 55%),
+                radial-gradient(circle at 12% 85%, rgba(16, 122, 98, 0.22), transparent 45%),
+                linear-gradient(180deg, #071612 0%, #050d0b 55%, #040908 100%);
             color: var(--text-primary);
             font-family: var(--font-sans);
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
 
+        /* Subtle Ambient Sparkles / Starlight Layer */
+        .sparkle-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .sparkle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--gold-bright) 0%, var(--gold) 45%, transparent 75%);
+            opacity: 0;
+            animation: sparkle-twinkle var(--dur, 5.5s) ease-in-out var(--delay, 0s) infinite;
+        }
+
+        .sparkle.diamond {
+            border-radius: 2px;
+            transform: rotate(45deg);
+        }
+
+        @keyframes sparkle-twinkle {
+            0%, 100% { opacity: 0.08; transform: scale(0.75) rotate(var(--rot, 0deg)); }
+            50% { opacity: var(--peak, 0.72); transform: scale(1.28) rotate(var(--rot, 0deg)); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .sparkle,
+            .prayer-tile.is-next,
+            .azan-banner {
+                animation: none !important;
+            }
+        }
+
+        /* App Shell */
         .app-shell {
+            position: relative;
+            z-index: 1;
             width: 100%;
             max-width: 720px;
             height: 100dvh;
             max-height: 100dvh;
             margin: 0 auto;
             padding:
-                calc(8px + env(safe-area-inset-top, 0px))
-                calc(10px + env(safe-area-inset-right, 0px))
-                calc(8px + env(safe-area-inset-bottom, 0px))
-                calc(10px + env(safe-area-inset-left, 0px));
+                calc(6px + env(safe-area-inset-top, 0px))
+                calc(8px + env(safe-area-inset-right, 0px))
+                calc(6px + env(safe-area-inset-bottom, 0px))
+                calc(8px + env(safe-area-inset-left, 0px));
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             overflow: hidden;
         }
 
@@ -70,11 +115,12 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            background: var(--bg-surface);
+            gap: 8px;
+            background: linear-gradient(135deg, rgba(16, 42, 34, 0.96) 0%, rgba(9, 22, 18, 0.97) 100%);
             border: 1px solid var(--border-subtle);
             border-radius: 18px;
-            padding: 8px 12px;
+            padding: 6px 8px 6px 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 240, 184, 0.05) inset;
         }
 
         .clock-group {
@@ -83,18 +129,21 @@
 
         .clock-time {
             font-family: var(--font-mono);
-            font-size: clamp(1.5rem, 6vw, 2.1rem);
-            font-weight: 800;
-            line-height: 1;
-            letter-spacing: 0.04em;
-            color: #ffffff;
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(1.95rem, 8.2vw, 2.75rem);
+            font-weight: 900;
+            line-height: 0.98;
+            letter-spacing: 0.02em;
+            background: linear-gradient(180deg, #ffffff 15%, var(--gold-bright) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .clock-date {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-top: 4px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--gold);
+            margin-top: 3px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -103,17 +152,17 @@
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
             flex-shrink: 0;
         }
 
         .icon-btn {
-            min-width: 58px;
-            height: 56px;
-            padding: 0 11px;
+            min-width: 64px;
+            height: 64px;
+            padding: 0 8px;
             border-radius: 16px;
             border: 1px solid var(--border-control);
-            background: var(--bg-control);
+            background: linear-gradient(180deg, #1b362e 0%, #10221d 100%);
             color: var(--text-primary);
             display: inline-flex;
             flex-direction: column;
@@ -121,11 +170,12 @@
             justify-content: center;
             gap: 3px;
             cursor: pointer;
-            transition: transform 0.12s ease, background-color 0.15s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.12s ease, border-color 0.15s ease;
         }
 
         .icon-btn-label {
-            font-size: 0.68rem;
+            font-size: 0.72rem;
             font-weight: 800;
             letter-spacing: 0.04em;
             text-transform: uppercase;
@@ -137,32 +187,45 @@
         }
 
         .icon-btn.mute-btn {
-            color: var(--accent-bright);
+            color: var(--gold);
         }
 
         .icon-btn.test-btn {
-            min-width: 68px;
-            background: var(--accent-dark);
-            border-color: #167a6e;
+            min-width: 72px;
+            background: linear-gradient(145deg, #0b7a65 0%, #06483c 100%);
+            border-color: rgba(52, 211, 122, 0.65);
             color: #ffffff;
         }
 
         .icon-btn.test-btn.is-playing {
-            background: var(--danger);
-            border-color: #ef4444;
+            background: linear-gradient(145deg, #ef4444 0%, #991b1b 100%);
+            border-color: #fca5a5;
         }
 
         /* Hero Countdown Banner */
         .hero {
             flex: 0 0 auto;
+            position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            background: linear-gradient(125deg, var(--accent-dark) 0%, var(--accent-mid) 52%, var(--bg-shell) 100%);
-            border: 1px solid rgba(46, 204, 113, 0.36);
+            gap: 10px;
+            background: linear-gradient(125deg, #0a5c4b 0%, #0c2e26 55%, #071310 100%);
+            border: 1px solid rgba(235, 203, 108, 0.42);
             border-radius: 18px;
-            padding: 10px 15px;
+            padding: 8px 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+        }
+
+        .hero::before {
+            content: "✦";
+            position: absolute;
+            top: 4px;
+            right: 12px;
+            font-size: 0.78rem;
+            color: rgba(255, 240, 184, 0.42);
+            pointer-events: none;
         }
 
         .hero-label-row {
@@ -174,21 +237,21 @@
         .hero-kicker {
             font-size: 0.72rem;
             font-weight: 800;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.1em;
             text-transform: uppercase;
-            color: var(--accent-bright);
+            color: var(--gold);
         }
 
         .badge-tmr {
             display: none;
-            font-size: 0.64rem;
+            font-size: 0.66rem;
             font-weight: 800;
             text-transform: uppercase;
             padding: 2px 7px;
             border-radius: 6px;
-            background: rgba(245, 158, 11, 0.22);
-            color: #fcd34d;
-            border: 1px solid rgba(245, 158, 11, 0.45);
+            background: var(--gold-soft);
+            color: var(--gold-bright);
+            border: 1px solid rgba(235, 203, 108, 0.48);
         }
 
         .badge-tmr.visible {
@@ -199,42 +262,46 @@
             display: flex;
             align-items: baseline;
             gap: 8px;
-            margin-top: 2px;
+            margin-top: 1px;
         }
 
         .hero-prayer-name {
-            font-size: clamp(1.3rem, 5vw, 1.75rem);
-            font-weight: 800;
+            font-size: clamp(1.38rem, 5.5vw, 1.85rem);
+            font-weight: 900;
             color: #ffffff;
-            line-height: 1.1;
+            line-height: 1.05;
         }
 
         .hero-prayer-time {
             font-family: var(--font-mono);
-            font-size: clamp(0.95rem, 3.6vw, 1.18rem);
-            font-weight: 700;
-            color: #d1fae5;
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(1.05rem, 4vw, 1.28rem);
+            font-weight: 800;
+            color: var(--gold-bright);
         }
 
         .hero-right {
             text-align: right;
             flex-shrink: 0;
+            z-index: 1;
         }
 
         .countdown-val {
             font-family: var(--font-mono);
-            font-size: clamp(1.45rem, 5.6vw, 1.95rem);
-            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(1.55rem, 6.4vw, 2.2rem);
+            font-weight: 900;
             color: #ffffff;
             line-height: 1;
-            letter-spacing: 0.04em;
+            letter-spacing: 0.03em;
         }
 
         .tz-label {
             font-family: var(--font-mono);
             font-size: 0.7rem;
-            color: rgba(209, 250, 229, 0.85);
-            margin-top: 3px;
+            font-weight: 600;
+            color: rgba(255, 240, 184, 0.85);
+            margin-top: 2px;
         }
 
         /* Non-blocking Inline Status Banner */
@@ -244,7 +311,7 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 7px 12px;
+            padding: 6px 12px;
             border-radius: 12px;
             background: rgba(245, 158, 11, 0.16);
             border: 1px solid rgba(245, 158, 11, 0.45);
@@ -258,14 +325,15 @@
         }
 
         .status-banner button {
-            border: 1px solid rgba(253, 230, 138, 0.35);
-            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(253, 230, 138, 0.4);
+            background: rgba(0, 0, 0, 0.3);
             color: #fde68a;
             font-weight: 700;
-            font-size: 0.74rem;
+            font-size: 0.76rem;
             cursor: pointer;
-            padding: 5px 10px;
-            border-radius: 8px;
+            padding: 0 12px;
+            border-radius: 10px;
+            min-height: 44px;
         }
 
         /* Smooth Scrolling 3-Slot Focus Timeline */
@@ -276,6 +344,7 @@
             overflow-y: auto;
             overflow-x: hidden;
             scroll-snap-type: y proximity;
+            overscroll-behavior-y: contain;
             -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
             padding: 0 2px;
@@ -288,64 +357,64 @@
         .timeline-track {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
         }
 
         .prayer-tile {
             flex: 0 0 auto;
-            height: var(--slot-height, 104px);
+            height: var(--slot-height, 102px);
             scroll-snap-align: center;
             scroll-snap-stop: normal;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            padding: 0 20px;
-            border-radius: 20px;
-            background: var(--bg-surface);
+            gap: 10px;
+            padding: 0 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(16, 37, 31, 0.96) 0%, rgba(9, 20, 17, 0.97) 100%);
             border: 1px solid var(--border-subtle);
             transition: border-color 0.2s ease, background-color 0.2s ease;
         }
 
         .prayer-tile.sunrise {
-            background: var(--bg-surface-alt);
+            background: linear-gradient(135deg, rgba(10, 22, 18, 0.9) 0%, rgba(7, 14, 12, 0.92) 100%);
             border-style: dashed;
-            border-color: var(--border-control);
+            border-color: rgba(235, 203, 108, 0.24);
         }
 
         .prayer-tile.tomorrow-row {
-            background: #0e181e;
-            border-color: rgba(245, 158, 11, 0.28);
+            background: linear-gradient(135deg, rgba(15, 29, 26, 0.95) 0%, rgba(8, 16, 14, 0.96) 100%);
+            border-color: rgba(235, 203, 108, 0.28);
         }
 
         .prayer-tile.is-past:not(.is-next) {
-            opacity: 0.62;
+            opacity: 0.6;
         }
 
         .prayer-tile.is-next {
-            background: rgba(7, 94, 84, 0.54);
-            border: 2.5px solid var(--accent-bright);
-            box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.25) inset;
+            background: linear-gradient(125deg, rgba(12, 112, 90, 0.82) 0%, rgba(12, 46, 38, 0.97) 100%);
+            border: 1.5px solid var(--gold);
+            box-shadow: 0 0 0 1px rgba(255, 240, 184, 0.25) inset, 0 8px 22px rgba(0, 0, 0, 0.42);
             animation: pulse-tile 2.4s ease-in-out infinite;
         }
 
         @keyframes pulse-tile {
-            0%, 100% { border-color: rgba(46, 204, 113, 0.98); }
-            50% { border-color: rgba(46, 204, 113, 0.5); }
+            0%, 100% { border-color: rgba(255, 240, 184, 0.95); }
+            50% { border-color: rgba(52, 211, 122, 0.85); }
         }
 
         .tile-left {
             display: flex;
             align-items: center;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
             min-width: 0;
         }
 
         .tile-name {
-            font-size: clamp(1.45rem, 6vw, 2.1rem);
-            font-weight: 800;
-            line-height: 1.05;
+            font-size: clamp(1.65rem, 7.6vw, 2.4rem);
+            font-weight: 900;
+            line-height: 1.02;
             color: var(--text-primary);
         }
 
@@ -355,18 +424,18 @@
         }
 
         .pill {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            padding: 3px 9px;
+            padding: 2px 8px;
             border-radius: 999px;
-            line-height: 1.1;
+            line-height: 1.2;
         }
 
         .pill-next {
-            background: var(--accent-bright);
-            color: #0b141a;
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+            color: #06130f;
         }
 
         .pill-sun {
@@ -380,22 +449,25 @@
         }
 
         .pill-tmr {
-            background: rgba(245, 158, 11, 0.22);
-            color: #fde68a;
-            border: 1px solid rgba(245, 158, 11, 0.35);
+            background: var(--gold-soft);
+            color: var(--gold-bright);
+            border: 1px solid rgba(235, 203, 108, 0.4);
         }
 
         .tile-time {
             font-family: var(--font-mono);
-            font-size: clamp(1.65rem, 7.2vw, 2.45rem);
-            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(1.95rem, 8.8vw, 2.85rem);
+            font-weight: 900;
             color: #ffffff;
-            letter-spacing: -0.03em;
+            letter-spacing: -0.02em;
             flex-shrink: 0;
         }
 
         .prayer-tile.is-next .tile-time {
-            color: var(--accent-bright);
+            background: linear-gradient(180deg, #ffffff 10%, var(--accent-bright) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .prayer-tile.sunrise .tile-time {
@@ -404,21 +476,21 @@
 
         .recenter-btn {
             position: sticky;
-            bottom: 10px;
+            bottom: 8px;
             float: right;
-            margin-right: 6px;
+            margin-right: 4px;
             z-index: 15;
-            min-height: 52px;
-            padding: 0 18px;
+            min-height: 64px;
+            padding: 0 22px;
             border-radius: 999px;
-            border: 2px solid var(--accent-bright);
-            background: rgba(7, 94, 84, 0.97);
+            border: 1.5px solid var(--gold);
+            background: linear-gradient(135deg, #0b7a65, #0a2720);
             color: #ffffff;
-            font-size: 0.88rem;
+            font-size: 0.96rem;
             font-weight: 800;
             letter-spacing: 0.03em;
             cursor: pointer;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.62);
         }
 
         .recenter-btn:active {
@@ -433,9 +505,9 @@
             left: 0;
             right: 0;
             z-index: 60;
-            background: var(--accent-dark);
-            border-bottom: 2px solid var(--accent-bright);
-            padding: 12px 16px;
+            background: linear-gradient(135deg, #075e54 0%, #0d8b73 100%);
+            border-bottom: 2px solid var(--gold);
+            padding: calc(10px + env(safe-area-inset-top, 0px)) 16px 12px;
             animation: azan-pulse 1.8s ease-in-out infinite;
         }
 
@@ -444,8 +516,8 @@
         }
 
         @keyframes azan-pulse {
-            0%, 100% { background: #075e54; }
-            50% { background: #148f77; }
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.18); }
         }
 
         .azan-banner-inner {
@@ -458,17 +530,17 @@
         }
 
         .azan-banner-title {
-            font-size: 0.76rem;
+            font-size: 0.78rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #ffffff;
+            letter-spacing: 0.08em;
+            color: var(--gold-bright);
         }
 
         .azan-banner-sub {
-            font-size: 0.86rem;
-            font-weight: 600;
-            color: #d1fae5;
+            font-size: 0.94rem;
+            font-weight: 700;
+            color: #ffffff;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -476,14 +548,14 @@
 
         .btn-stop {
             flex-shrink: 0;
-            min-height: 52px;
-            padding: 0 20px;
-            border-radius: 12px;
-            border: none;
-            background: var(--danger);
+            min-height: 64px;
+            padding: 0 22px;
+            border-radius: 14px;
+            border: 1px solid #fca5a5;
+            background: linear-gradient(145deg, #ef4444, #991b1b);
             color: #ffffff;
-            font-weight: 800;
-            font-size: 0.9rem;
+            font-weight: 900;
+            font-size: 0.96rem;
             cursor: pointer;
         }
 
@@ -491,19 +563,19 @@
         .toast {
             display: none;
             position: fixed;
-            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
             left: 50%;
             transform: translateX(-50%);
             z-index: 70;
-            background: var(--bg-control);
-            border: 1px solid var(--accent);
+            background: linear-gradient(135deg, #152e27, #0d1d18);
+            border: 1px solid var(--gold);
             color: #ffffff;
-            padding: 10px 18px;
-            border-radius: 14px;
-            font-size: 0.86rem;
+            padding: 12px 20px;
+            border-radius: 16px;
+            font-size: 0.9rem;
             font-weight: 700;
             white-space: nowrap;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
         }
 
         .toast.visible {
@@ -512,13 +584,13 @@
             gap: 8px;
         }
 
-        /* Settings Modal */
+        /* Settings Modal: Mobile Bottom Sheet with Sticky Header & Footer */
         .modal-backdrop {
             display: none;
             position: fixed;
             inset: 0;
             z-index: 50;
-            background: rgba(0, 0, 0, 0.78);
+            background: rgba(0, 0, 0, 0.8);
             align-items: flex-end;
             justify-content: center;
         }
@@ -537,55 +609,78 @@
         .modal-card {
             width: 100%;
             max-width: 580px;
-            max-height: 92dvh;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
+            height: 94dvh;
+            max-height: 94dvh;
+            background: linear-gradient(180deg, #0f221c 0%, #091411 100%);
+            border: 1px solid var(--border-control);
             border-radius: 24px 24px 0 0;
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.65);
         }
 
         @media (min-width: 640px) {
             .modal-card {
-                border-radius: 20px;
+                height: auto;
+                max-height: 90dvh;
+                border-radius: 22px;
             }
         }
 
         .modal-header {
             flex: 0 0 auto;
+            position: sticky;
+            top: 0;
+            z-index: 10;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 16px;
+            gap: 10px;
+            padding: 12px 16px;
+            background: rgba(13, 29, 24, 0.98);
             border-bottom: 1px solid var(--border-subtle);
         }
 
         .modal-title {
-            font-size: 1.1rem;
-            font-weight: 800;
+            font-size: 1.12rem;
+            font-weight: 900;
             color: #ffffff;
             margin: 0;
         }
 
         .modal-sub {
             font-size: 0.76rem;
-            color: var(--text-muted);
+            font-weight: 600;
+            color: var(--gold);
             margin: 2px 0 0;
         }
 
         .modal-body {
             flex: 1 1 auto;
+            min-height: 0;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
             -webkit-overflow-scrolling: touch;
-            padding: 14px 16px 24px;
+            padding: 14px 16px 20px;
             display: flex;
             flex-direction: column;
             gap: 14px;
         }
 
+        .modal-footer {
+            flex: 0 0 auto;
+            position: sticky;
+            bottom: 0;
+            z-index: 10;
+            padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: rgba(11, 24, 20, 0.98);
+            border-top: 1px solid var(--border-subtle);
+        }
+
         .panel {
-            background: var(--bg-shell);
+            background: rgba(5, 13, 11, 0.88);
             border: 1px solid var(--border-subtle);
             border-radius: 16px;
             padding: 14px;
@@ -598,20 +693,20 @@
             font-size: 0.76rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--accent-bright);
+            letter-spacing: 0.08em;
+            color: var(--gold);
             margin: 0;
         }
 
         .btn {
-            min-height: 52px;
-            padding: 0 16px;
-            border-radius: 14px;
+            min-height: 64px;
+            padding: 0 18px;
+            border-radius: 16px;
             border: 1px solid var(--border-control);
-            background: var(--bg-control);
+            background: linear-gradient(180deg, #1b362e 0%, #10221d 100%);
             color: #ffffff;
-            font-size: 0.9rem;
-            font-weight: 700;
+            font-size: 0.96rem;
+            font-weight: 800;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
@@ -624,20 +719,20 @@
         }
 
         .btn-primary {
-            background: var(--accent);
-            border-color: var(--accent-bright);
-            color: #0b141a;
-            font-weight: 800;
+            background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+            border-color: var(--gold-bright);
+            color: #06130f;
+            font-weight: 900;
         }
 
         .btn-accent-dark {
-            background: var(--accent-dark);
-            border-color: #167a6e;
+            background: linear-gradient(145deg, #0b7a65 0%, #06483c 100%);
+            border-color: rgba(52, 211, 122, 0.65);
         }
 
         .btn-warn {
-            color: #fcd34d;
-            border-color: rgba(245, 158, 11, 0.4);
+            color: #fde68a;
+            border-color: rgba(245, 158, 11, 0.48);
         }
 
         .row-wrap {
@@ -655,40 +750,40 @@
 
         .field label {
             display: block;
-            font-size: 0.74rem;
-            font-weight: 600;
+            font-size: 0.76rem;
+            font-weight: 700;
             color: var(--text-secondary);
             margin-bottom: 5px;
         }
 
         .field input, .field select {
             width: 100%;
-            min-height: 48px;
+            min-height: 52px;
             background: var(--bg-surface);
             border: 1px solid var(--border-control);
             border-radius: 12px;
             padding: 8px 10px;
             color: #ffffff;
             font-family: var(--font-mono);
-            font-size: 0.9rem;
+            font-size: 0.94rem;
         }
 
         .check-row {
             display: flex;
             align-items: center;
-            gap: 10px;
-            min-height: 44px;
-            font-size: 0.9rem;
-            font-weight: 600;
+            gap: 12px;
+            min-height: 52px;
+            font-size: 0.94rem;
+            font-weight: 700;
             color: var(--text-primary);
             cursor: pointer;
         }
 
         .check-row input[type="checkbox"] {
-            width: 22px;
-            height: 22px;
+            width: 24px;
+            height: 24px;
             flex-shrink: 0;
-            accent-color: var(--accent);
+            accent-color: var(--accent-bright);
         }
 
         .prayer-cfg-row {
@@ -700,7 +795,7 @@
             border-radius: 12px;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
-            font-size: 0.92rem;
+            font-size: 0.96rem;
         }
 
         .prayer-cfg-controls {
@@ -710,15 +805,15 @@
         }
 
         .prayer-cfg-controls input[type="number"] {
-            width: 72px;
-            min-height: 44px;
+            width: 76px;
+            min-height: 50px;
             background: var(--bg-shell);
             border: 1px solid var(--border-control);
             border-radius: 10px;
             padding: 6px;
             color: #ffffff;
             font-family: var(--font-mono);
-            font-size: 0.9rem;
+            font-size: 0.94rem;
             text-align: center;
         }
 
@@ -728,6 +823,9 @@
     </style>
 </head>
 <body>
+    <!-- Subtle Ambient Starlight Sparkles -->
+    <div id="sparkleLayer" class="sparkle-layer" aria-hidden="true"></div>
+
     <!-- Active Azan Banner -->
     <div id="azanBanner" class="azan-banner" role="alert">
         <div class="azan-banner-inner">
@@ -741,7 +839,7 @@
 
     <!-- Toast -->
     <div id="toast" class="toast" aria-live="polite">
-        <span style="color:var(--accent-bright);">✓</span>
+        <span style="color:var(--gold-bright);">✦</span>
         <span id="toastText">Ready</span>
     </div>
 
@@ -840,18 +938,18 @@
                         <span>Speak announcement before Azan</span>
                     </label>
                     <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-size:0.86rem;font-weight:600;color:var(--text-secondary);width:64px;">Volume</span>
-                        <input id="cfgVolume" type="range" min="0" max="1" step="0.05" value="1" oninput="updateVolume(this.value)" style="flex:1;height:36px;accent-color:var(--accent);">
-                        <span id="cfgVolumeLabel" style="font-family:var(--font-mono);font-size:0.86rem;font-weight:700;width:48px;text-align:right;">100%</span>
+                        <span style="font-size:0.9rem;font-weight:700;color:var(--text-secondary);width:66px;">Volume</span>
+                        <input id="cfgVolume" type="range" min="0" max="1" step="0.05" value="1" oninput="updateVolume(this.value)" style="flex:1;height:40px;accent-color:var(--accent-bright);">
+                        <span id="cfgVolumeLabel" style="font-family:var(--font-mono);font-size:0.9rem;font-weight:800;width:52px;text-align:right;">100%</span>
                     </div>
-                    <div id="audioSourceInfo" style="font-size:0.78rem;color:var(--text-muted);">Source: ./azan.mp3 (fallback chime if missing/blocked)</div>
+                    <div id="audioSourceInfo" style="font-size:0.8rem;color:var(--text-muted);">Source: ./azan.mp3 (fallback chime if missing/blocked)</div>
                 </div>
 
                 <!-- Location & Timezone -->
                 <div class="panel">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                         <h3 class="panel-title">Location &amp; Timezone</h3>
-                        <button type="button" class="btn" style="min-height:44px;padding:0 12px;font-size:0.8rem;color:var(--accent-bright);" onclick="autoDetectLocation()">Auto-Detect GPS</button>
+                        <button type="button" class="btn" style="min-height:54px;padding:0 14px;font-size:0.84rem;color:var(--gold-bright);" onclick="autoDetectLocation()">Auto-Detect GPS</button>
                     </div>
                     <div class="grid-3">
                         <div class="field">
@@ -913,8 +1011,8 @@
                     <h3 class="panel-title">Offsets (min) &amp; Azan Enabled</h3>
                     <div id="perPrayerSettings" style="display:flex;flex-direction:column;gap:8px;"></div>
                 </div>
-
-                <!-- Actions -->
+            </div>
+            <div class="modal-footer">
                 <div class="row-wrap">
                     <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveSettingsFromUI()">Save Settings</button>
                     <button type="button" class="btn btn-warn" onclick="resetToDefaults()">Reset Defaults</button>
@@ -1415,10 +1513,10 @@
                 const checked = p.isNamaz ? (config.azanEnabled[p.key] !== false ? 'checked' : '') : 'disabled';
                 return `
                     <div class="prayer-cfg-row">
-                        <span style="font-weight:700;">${p.label}</span>
+                        <span style="font-weight:800;">${p.label}</span>
                         <div class="prayer-cfg-controls">
                             <input id="cfgOff_${p.key}" type="number" step="1" value="${off}" title="Offset minutes">
-                            <label class="check-row" style="min-height:40px;font-size:0.84rem;">
+                            <label class="check-row" style="min-height:48px;font-size:0.86rem;">
                                 <input id="cfgEn_${p.key}" type="checkbox" ${checked}>
                                 <span>Azan</span>
                             </label>
@@ -1444,6 +1542,8 @@
                 document.getElementById('cfgVolumeLabel').textContent = Math.round(config.volume * 100) + '%';
                 buildPerPrayerSettings();
                 modal.classList.add('open');
+                const body = modal.querySelector('.modal-body');
+                if (body) body.scrollTop = 0;
             } else {
                 modal.classList.remove('open');
             }
@@ -1507,8 +1607,8 @@
         ===================================================================== */
         function applyThreeSlotMetrics(viewport) {
             const h = viewport.clientHeight || window.innerHeight * 0.62;
-            const gap = 10;
-            const slotHeight = Math.max(82, Math.floor((h - gap * 2) / 3));
+            const gap = 8;
+            const slotHeight = Math.max(88, Math.floor((h - gap * 2) / 3));
             const pad = Math.max(0, Math.floor((h - slotHeight) / 2));
             viewport.style.setProperty('--slot-height', slotHeight + 'px');
             const track = viewport.querySelector('.timeline-track');
@@ -1681,12 +1781,31 @@
         }
 
         /* =====================================================================
-           6. GUARANTEED BOOT SEQUENCE & ERROR GUARD
+           6. AMBIENT SPARKLES, GUARANTEED BOOT SEQUENCE & ERROR GUARD
         ===================================================================== */
+        function initSparkles() {
+            const layer = document.getElementById('sparkleLayer');
+            if (!layer || layer.children.length > 0) return;
+            const spots = [
+                { x: 8,  y: 10, s: 4, d: 4.8, t: 0.2, p: 0.65, diamond: true },
+                { x: 26, y: 6,  s: 3, d: 6.2, t: 1.4, p: 0.5 },
+                { x: 74, y: 12, s: 5, d: 5.4, t: 0.8, p: 0.7, diamond: true },
+                { x: 91, y: 22, s: 3, d: 7.0, t: 2.1, p: 0.55 },
+                { x: 14, y: 46, s: 3, d: 6.6, t: 1.9, p: 0.45 },
+                { x: 88, y: 54, s: 4, d: 5.1, t: 3.0, p: 0.6, diamond: true },
+                { x: 20, y: 84, s: 4, d: 6.0, t: 1.1, p: 0.55, diamond: true },
+                { x: 66, y: 89, s: 3, d: 5.8, t: 2.5, p: 0.5 }
+            ];
+            layer.innerHTML = spots.map(sp =>
+                `<span class="sparkle ${sp.diamond ? 'diamond' : ''}" style="left:${sp.x}%;top:${sp.y}%;width:${sp.s}px;height:${sp.s}px;--dur:${sp.d}s;--delay:${sp.t}s;--peak:${sp.p};--rot:${sp.diamond ? '45deg' : '0deg'};"></span>`
+            ).join('');
+        }
+
         let booted = false;
         function boot() {
             if (booted) return;
             booted = true;
+            initSparkles();
             updateMuteUI();
             renderFrame(true);
             setInterval(() => renderFrame(false), 1000);
