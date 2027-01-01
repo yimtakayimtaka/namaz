@@ -251,7 +251,7 @@
             min-height: 44px;
         }
 
-        /* Prayer Timeline Viewport: Unified Scrollable 3-Slot Centered Focus (Portrait & Landscape) */
+        /* Prayer Timeline Viewport: Scrollable Centered Focus (5 in Portrait, 3 in Landscape) */
         .tiles-viewport {
             flex: 1 1 auto;
             min-height: 0;
@@ -272,7 +272,7 @@
         .timeline-track {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: var(--slot-gap, 8px);
         }
 
         /* Prayer Tile: Separate Left Name Box + Right Time Box */
@@ -313,16 +313,16 @@
         }
 
         .tile-left {
+            position: relative;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
+            justify-content: flex-start;
             min-width: 0;
             padding: 6px 14px;
             border-radius: 13px;
             background: linear-gradient(135deg, rgba(20, 46, 38, 0.96) 0%, rgba(11, 26, 22, 0.96) 100%);
             border: 1px solid rgba(235, 203, 108, 0.22);
+            overflow: hidden;
         }
 
         .prayer-tile.is-next .tile-left {
@@ -331,28 +331,38 @@
         }
 
         .tile-name {
+            width: 100%;
             font-size: clamp(1.85rem, 4.8vw, 2.8rem);
             font-weight: 900;
-            line-height: 1.02;
+            line-height: 0.96;
             color: var(--text-primary);
             letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .tile-badges {
+            position: absolute;
+            right: 8px;
+            bottom: 5px;
             display: flex;
             align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
+            gap: 4px;
+            flex-wrap: nowrap;
+            pointer-events: none;
         }
 
         .pill {
-            font-size: 0.72rem;
+            font-size: 0.66rem;
             font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            padding: 3px 9px;
+            letter-spacing: 0.04em;
+            padding: 2px 7px;
             border-radius: 999px;
-            line-height: 1.2;
+            line-height: 1.15;
+            background: rgba(5, 13, 11, 0.85);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
         }
 
         .pill-next {
@@ -361,14 +371,14 @@
         }
 
         .pill-muted {
-            background: rgba(245, 158, 11, 0.2);
+            background: rgba(245, 158, 11, 0.28);
             color: #fcd34d;
         }
 
         .pill-tmr {
-            background: var(--gold-soft);
+            background: rgba(12, 28, 23, 0.92);
             color: var(--gold-bright);
-            border: 1px solid rgba(235, 203, 108, 0.4);
+            border: 1px solid rgba(235, 203, 108, 0.45);
         }
 
         .tile-time-box {
@@ -394,13 +404,93 @@
             font-weight: 900;
             color: #ffffff;
             letter-spacing: -0.02em;
-            line-height: 1;
+            line-height: 0.96;
         }
 
         .prayer-tile.is-next .tile-time {
             background: linear-gradient(180deg, #ffffff 10%, var(--accent-bright) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+        }
+
+        /* Portrait-specific 5-slot vertical fit & matched large text */
+        @media (orientation: portrait) {
+            .app-shell {
+                max-width: 100vw;
+                padding:
+                    calc(8px + env(safe-area-inset-top, 0px))
+                    calc(8px + env(safe-area-inset-right, 0px))
+                    calc(8px + env(safe-area-inset-bottom, 0px))
+                    calc(8px + env(safe-area-inset-left, 0px));
+                gap: 8px;
+            }
+            .prayer-tile {
+                grid-template-columns: 1.15fr 0.85fr;
+                gap: 8px;
+                padding: 5px;
+                border-radius: 18px;
+            }
+            .tile-left {
+                padding: 4px 12px 18px;
+                border-radius: 13px;
+            }
+            .tile-name {
+                font-size: clamp(2.1rem, min(11.5vw, calc(var(--slot-height, 110px) * 0.62)), 4.2rem);
+                line-height: 0.92;
+            }
+            .tile-time-box {
+                min-width: 0;
+                padding: 4px 10px;
+                border-radius: 13px;
+            }
+            .tile-time {
+                font-size: clamp(2.1rem, min(11.5vw, calc(var(--slot-height, 110px) * 0.62)), 4.2rem);
+                line-height: 0.92;
+            }
+            .pill {
+                font-size: 0.68rem;
+                padding: 2px 7px;
+            }
+            .bottombar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 12px 14px;
+                border-radius: 24px;
+                gap: 10px;
+            }
+            .clock-group {
+                flex-direction: row;
+                align-items: baseline;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 0 4px;
+            }
+            .clock-time {
+                font-size: clamp(3.6rem, 15.5vw, 6.2rem);
+            }
+            .clock-date {
+                font-size: clamp(1.2rem, 4.4vw, 1.8rem);
+            }
+            .bottombar-actions {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            .icon-btn,
+            .icon-btn.test-btn {
+                min-width: 0;
+                width: 100%;
+                height: 112px;
+                border-radius: 22px;
+                gap: 6px;
+            }
+            .icon-btn svg {
+                width: 38px;
+                height: 38px;
+            }
+            .icon-btn-label {
+                font-size: 1.25rem;
+            }
         }
 
         .recenter-btn {
@@ -520,58 +610,6 @@
         .icon-btn.test-btn.is-playing {
             background: linear-gradient(145deg, #ef4444 0%, #991b1b 100%);
             border-color: #fca5a5;
-        }
-
-        @media (orientation: portrait) {
-            .app-shell {
-                max-width: 100vw;
-                padding:
-                    calc(8px + env(safe-area-inset-top, 0px))
-                    calc(8px + env(safe-area-inset-right, 0px))
-                    calc(8px + env(safe-area-inset-bottom, 0px))
-                    calc(8px + env(safe-area-inset-left, 0px));
-                gap: 8px;
-            }
-            .bottombar {
-                flex-direction: column;
-                align-items: stretch;
-                padding: 12px 14px;
-                border-radius: 24px;
-                gap: 10px;
-            }
-            .clock-group {
-                flex-direction: row;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 10px;
-                padding: 0 4px;
-            }
-            .clock-time {
-                font-size: clamp(3.6rem, 15.5vw, 6.2rem);
-            }
-            .clock-date {
-                font-size: clamp(1.2rem, 4.4vw, 1.8rem);
-            }
-            .bottombar-actions {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 10px;
-            }
-            .icon-btn,
-            .icon-btn.test-btn {
-                min-width: 0;
-                width: 100%;
-                height: 112px;
-                border-radius: 22px;
-                gap: 6px;
-            }
-            .icon-btn svg {
-                width: 38px;
-                height: 38px;
-            }
-            .icon-btn-label {
-                font-size: 1.25rem;
-            }
         }
 
         /* Active Azan Overlay Banner */
@@ -1095,7 +1133,7 @@
             <button id="btnDismissBanner" type="button" onclick="hideStatusBanner()">Dismiss</button>
         </div>
 
-        <!-- Prayer Timeline: Unified Scrollable 3-Slot Centered Focus -->
+        <!-- Prayer Timeline: Scrollable Centered Focus (5 in Portrait, 3 in Landscape) -->
         <main id="tilesViewport" class="tiles-viewport"></main>
 
         <!-- Bottom Bar: Large Clock Bottom-Left, Large Buttons Bottom-Right -->
@@ -1655,6 +1693,10 @@
             return isNaN(tzVal) ? 0 : tzVal;
         }
 
+        function isPortraitMode() {
+            return window.matchMedia('(orientation: portrait)').matches;
+        }
+
         /* =====================================================================
            3. SCREEN WAKE LOCK (KEEP SCREEN/AZAN ALIVE)
         ===================================================================== */
@@ -2115,13 +2157,17 @@
         }
 
         /* =====================================================================
-           6. UNIFIED SCROLLABLE 3-SLOT CENTERED TIMELINE (PORTRAIT & LANDSCAPE)
+           6. SCROLLABLE CENTERED TIMELINE (5 IN PORTRAIT, 3 IN LANDSCAPE)
         ===================================================================== */
-        function applyThreeSlotMetrics(viewport) {
-            const h = viewport.clientHeight || window.innerHeight * 0.62;
-            const gap = 8;
-            const slotHeight = Math.max(88, Math.floor((h - gap * 2) / 3));
+        function applyTimelineMetrics(viewport) {
+            const portrait = isPortraitMode();
+            const visibleCount = portrait ? 5 : 3;
+            const h = viewport.clientHeight || window.innerHeight * (portrait ? 0.56 : 0.62);
+            const gap = portrait ? 6 : 8;
+            const minSlot = portrait ? 68 : 88;
+            const slotHeight = Math.max(minSlot, Math.floor((h - gap * (visibleCount - 1)) / visibleCount));
             const pad = Math.max(0, Math.floor((h - slotHeight) / 2));
+            viewport.style.setProperty('--slot-gap', gap + 'px');
             viewport.style.setProperty('--slot-height', slotHeight + 'px');
             const track = viewport.querySelector('.timeline-track');
             if (track) {
@@ -2280,7 +2326,7 @@
                 viewport.innerHTML =
                     `<div class="timeline-track" data-sig="${encodeURIComponent(signature)}">${todayHtml}${tomorrowHtml}</div>` +
                     `<button id="recenterBtn" type="button" class="recenter-btn ${userManualScroll ? '' : 'hidden'}" onclick="recenterOnNext()">${t('centerNext')}</button>`;
-                applyThreeSlotMetrics(viewport);
+                applyTimelineMetrics(viewport);
 
                 if (userManualScroll && existingTrack) {
                     programmaticScroll = true;
@@ -2290,7 +2336,7 @@
                     scrollViewportToUid(viewport, targetUid, false);
                 }
             } else if (uidChanged && !userManualScroll) {
-                applyThreeSlotMetrics(viewport);
+                applyTimelineMetrics(viewport);
                 scrollViewportToUid(viewport, targetUid, true);
             }
         }
@@ -2357,7 +2403,7 @@
                 const ro = new ResizeObserver(() => {
                     clearTimeout(resizeGuardTimer);
                     resizeGuardTimer = setTimeout(() => {
-                        applyThreeSlotMetrics(viewport);
+                        applyTimelineMetrics(viewport);
                         if (!userManualScroll) {
                             scrollViewportToUid(viewport, centeredPrayerUid, false);
                         }
@@ -2368,7 +2414,7 @@
                 window.addEventListener('resize', () => {
                     clearTimeout(resizeGuardTimer);
                     resizeGuardTimer = setTimeout(() => {
-                        if (viewport) applyThreeSlotMetrics(viewport);
+                        if (viewport) applyTimelineMetrics(viewport);
                     }, 120);
                 });
             }
