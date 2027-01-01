@@ -278,6 +278,15 @@
 
         /* In Portrait (Vertical): all 5 namaz fill the screen evenly */
         @media (orientation: portrait) {
+            .app-shell {
+                max-width: 100vw;
+                padding:
+                    calc(8px + env(safe-area-inset-top, 0px))
+                    calc(8px + env(safe-area-inset-right, 0px))
+                    calc(8px + env(safe-area-inset-bottom, 0px))
+                    calc(8px + env(safe-area-inset-left, 0px));
+                gap: 8px;
+            }
             .tiles-viewport {
                 overflow-y: hidden;
             }
@@ -286,11 +295,57 @@
                 padding-top: 0 !important;
                 padding-bottom: 0 !important;
                 justify-content: space-between;
+                gap: 8px;
             }
             .prayer-tile {
                 flex: 1 1 0;
                 height: auto !important;
                 min-height: 0;
+                padding: 8px;
+                gap: 10px;
+                border-radius: 22px;
+            }
+            .hero {
+                padding: 14px 18px;
+                border-radius: 22px;
+            }
+            .hero-kicker {
+                font-size: 1.05rem;
+            }
+            .badge-tmr {
+                font-size: 0.95rem;
+                padding: 3px 10px;
+            }
+            .hero-prayer-name {
+                font-size: clamp(2.4rem, 9.5vw, 3.8rem);
+            }
+            .hero-prayer-time {
+                font-size: clamp(1.85rem, 6.8vw, 2.6rem);
+            }
+            .countdown-val {
+                font-size: clamp(2.5rem, 9.8vw, 3.9rem);
+            }
+            .tz-label {
+                font-size: 1.05rem;
+            }
+            .tile-left {
+                padding: 8px 16px;
+                border-radius: 16px;
+            }
+            .tile-name {
+                font-size: clamp(3rem, 12vw, 5.2rem);
+            }
+            .tile-time-box {
+                padding: 8px 20px;
+                border-radius: 16px;
+                min-width: clamp(190px, 44vw, 320px);
+            }
+            .tile-time {
+                font-size: clamp(3.3rem, 13.5vw, 5.8rem);
+            }
+            .pill {
+                font-size: 0.95rem;
+                padding: 4px 12px;
             }
         }
 
@@ -553,29 +608,46 @@
             border-color: #fca5a5;
         }
 
-        @media (max-width: 460px) {
+        @media (orientation: portrait) {
             .bottombar {
                 flex-direction: column;
                 align-items: stretch;
-                padding: 8px 10px;
+                padding: 12px 14px;
+                border-radius: 24px;
+                gap: 10px;
             }
             .clock-group {
                 flex-direction: row;
                 align-items: baseline;
                 justify-content: space-between;
-                gap: 8px;
+                gap: 10px;
                 padding: 0 4px;
+            }
+            .clock-time {
+                font-size: clamp(3.6rem, 15.5vw, 6.2rem);
+            }
+            .clock-date {
+                font-size: clamp(1.2rem, 4.4vw, 1.8rem);
             }
             .bottombar-actions {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                gap: 8px;
+                gap: 10px;
             }
             .icon-btn,
             .icon-btn.test-btn {
                 min-width: 0;
                 width: 100%;
-                height: 70px;
+                height: 112px;
+                border-radius: 22px;
+                gap: 6px;
+            }
+            .icon-btn svg {
+                width: 38px;
+                height: 38px;
+            }
+            .icon-btn-label {
+                font-size: 1.25rem;
             }
         }
 
@@ -681,7 +753,7 @@
             display: flex;
         }
 
-        @media (min-width: 640px) {
+        @media (min-width: 640px) and (orientation: landscape) {
             .modal-backdrop.open {
                 align-items: center;
                 padding: 16px;
@@ -702,11 +774,104 @@
             box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.65);
         }
 
-        @media (min-width: 640px) {
+        @media (min-width: 640px) and (orientation: landscape) {
             .modal-card {
                 height: auto;
                 max-height: 90dvh;
                 border-radius: 22px;
+            }
+        }
+
+        /* Portrait-only full-width enlarged Settings modal */
+        @media (orientation: portrait) {
+            .modal-backdrop.open {
+                padding: 0;
+                align-items: stretch;
+            }
+            .modal-card {
+                width: 100vw;
+                max-width: 100vw;
+                height: 100dvh;
+                max-height: 100dvh;
+                border-radius: 0;
+                border-left: 0;
+                border-right: 0;
+            }
+            .modal-header {
+                padding: 18px 20px;
+            }
+            .modal-title {
+                font-size: 1.75rem;
+            }
+            .modal-sub {
+                font-size: 1.05rem;
+            }
+            .modal-body {
+                padding: 18px 18px 28px;
+                gap: 18px;
+            }
+            .panel {
+                padding: 18px;
+                border-radius: 20px;
+                gap: 16px;
+            }
+            .panel-title {
+                font-size: 1.15rem;
+            }
+            .btn {
+                min-height: 78px;
+                padding: 0 22px;
+                font-size: 1.3rem;
+                border-radius: 18px;
+            }
+            .field label {
+                font-size: 1.12rem;
+                margin-bottom: 8px;
+            }
+            .field input, .field select {
+                min-height: 72px;
+                font-size: 1.35rem;
+                padding: 12px 14px;
+                border-radius: 16px;
+            }
+            .check-row {
+                min-height: 72px;
+                font-size: 1.3rem;
+                gap: 14px;
+            }
+            .check-row input[type="checkbox"] {
+                width: 34px;
+                height: 34px;
+            }
+            .prayer-cfg-row {
+                padding: 14px 16px;
+                font-size: 1.35rem;
+                border-radius: 16px;
+            }
+            .prayer-cfg-controls input[type="number"] {
+                width: 104px;
+                min-height: 68px;
+                font-size: 1.35rem;
+            }
+            .preview-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+            .preview-card {
+                padding: 14px 10px;
+                border-radius: 16px;
+            }
+            .preview-name {
+                font-size: 1.15rem;
+            }
+            .preview-time {
+                font-size: 1.85rem;
+            }
+            .preview-meta {
+                font-size: 1.05rem;
+            }
+            .modal-footer {
+                padding: 14px 18px calc(18px + env(safe-area-inset-bottom, 0px));
             }
         }
 
