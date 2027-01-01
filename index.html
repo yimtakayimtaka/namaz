@@ -6,7 +6,7 @@
     <title>Namaz &amp; Azan Clock</title>
     <style>
         /* =====================================================================
-           DESIGN TOKENS & ZERO-SCROLL MOBILE-FIRST LAYOUT (NO CDN REQUIRED)
+           DESIGN TOKENS & MOBILE-FIRST LAYOUT (ZERO EXTERNAL DEPENDENCIES)
         ===================================================================== */
         :root {
             --bg-shell: #0b141a;
@@ -60,7 +60,7 @@
                 calc(10px + env(safe-area-inset-left, 0px));
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 8px;
             overflow: hidden;
         }
 
@@ -73,7 +73,7 @@
             gap: 10px;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
-            border-radius: 16px;
+            border-radius: 18px;
             padding: 8px 12px;
         }
 
@@ -83,17 +83,18 @@
 
         .clock-time {
             font-family: var(--font-mono);
-            font-size: clamp(1.35rem, 5.2vw, 1.85rem);
-            font-weight: 700;
+            font-size: clamp(1.5rem, 6vw, 2.1rem);
+            font-weight: 800;
             line-height: 1;
             letter-spacing: 0.04em;
             color: #ffffff;
         }
 
         .clock-date {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            margin-top: 3px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-top: 4px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -102,22 +103,33 @@
         .topbar-actions {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             flex-shrink: 0;
         }
 
         .icon-btn {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
+            min-width: 58px;
+            height: 56px;
+            padding: 0 11px;
+            border-radius: 16px;
             border: 1px solid var(--border-control);
             background: var(--bg-control);
             color: var(--text-primary);
             display: inline-flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 3px;
             cursor: pointer;
             transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .icon-btn-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            line-height: 1;
         }
 
         .icon-btn:active {
@@ -129,6 +141,7 @@
         }
 
         .icon-btn.test-btn {
+            min-width: 68px;
             background: var(--accent-dark);
             border-color: #167a6e;
             color: #ffffff;
@@ -147,9 +160,9 @@
             justify-content: space-between;
             gap: 12px;
             background: linear-gradient(125deg, var(--accent-dark) 0%, var(--accent-mid) 52%, var(--bg-shell) 100%);
-            border: 1px solid rgba(46, 204, 113, 0.32);
-            border-radius: 16px;
-            padding: 9px 14px;
+            border: 1px solid rgba(46, 204, 113, 0.36);
+            border-radius: 18px;
+            padding: 10px 15px;
         }
 
         .hero-label-row {
@@ -159,7 +172,7 @@
         }
 
         .hero-kicker {
-            font-size: 0.65rem;
+            font-size: 0.72rem;
             font-weight: 800;
             letter-spacing: 0.08em;
             text-transform: uppercase;
@@ -168,10 +181,10 @@
 
         .badge-tmr {
             display: none;
-            font-size: 0.6rem;
-            font-weight: 700;
+            font-size: 0.64rem;
+            font-weight: 800;
             text-transform: uppercase;
-            padding: 1px 6px;
+            padding: 2px 7px;
             border-radius: 6px;
             background: rgba(245, 158, 11, 0.22);
             color: #fcd34d;
@@ -186,11 +199,11 @@
             display: flex;
             align-items: baseline;
             gap: 8px;
-            margin-top: 1px;
+            margin-top: 2px;
         }
 
         .hero-prayer-name {
-            font-size: clamp(1.15rem, 4.5vw, 1.55rem);
+            font-size: clamp(1.3rem, 5vw, 1.75rem);
             font-weight: 800;
             color: #ffffff;
             line-height: 1.1;
@@ -198,8 +211,8 @@
 
         .hero-prayer-time {
             font-family: var(--font-mono);
-            font-size: clamp(0.85rem, 3.2vw, 1.05rem);
-            font-weight: 600;
+            font-size: clamp(0.95rem, 3.6vw, 1.18rem);
+            font-weight: 700;
             color: #d1fae5;
         }
 
@@ -210,8 +223,8 @@
 
         .countdown-val {
             font-family: var(--font-mono);
-            font-size: clamp(1.3rem, 5vw, 1.8rem);
-            font-weight: 700;
+            font-size: clamp(1.45rem, 5.6vw, 1.95rem);
+            font-weight: 800;
             color: #ffffff;
             line-height: 1;
             letter-spacing: 0.04em;
@@ -219,8 +232,8 @@
 
         .tz-label {
             font-family: var(--font-mono);
-            font-size: 0.65rem;
-            color: rgba(209, 250, 229, 0.8);
+            font-size: 0.7rem;
+            color: rgba(209, 250, 229, 0.85);
             margin-top: 3px;
         }
 
@@ -231,12 +244,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            padding: 5px 10px;
-            border-radius: 10px;
-            background: rgba(245, 158, 11, 0.14);
-            border: 1px solid rgba(245, 158, 11, 0.4);
+            padding: 7px 12px;
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.45);
             color: #fde68a;
-            font-size: 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 600;
         }
 
         .status-banner.visible {
@@ -244,33 +258,50 @@
         }
 
         .status-banner button {
-            border: none;
-            background: transparent;
+            border: 1px solid rgba(253, 230, 138, 0.35);
+            background: rgba(0, 0, 0, 0.25);
             color: #fde68a;
             font-weight: 700;
-            font-size: 0.7rem;
+            font-size: 0.74rem;
             cursor: pointer;
-            padding: 0 4px;
+            padding: 5px 10px;
+            border-radius: 8px;
         }
 
-        /* Tiles Viewport */
+        /* Smooth Scrolling 3-Slot Focus Timeline */
         .tiles-viewport {
             flex: 1 1 auto;
             min-height: 0;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scroll-snap-type: y proximity;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding: 0 2px;
+        }
+
+        .tiles-viewport::-webkit-scrollbar {
+            display: none;
+        }
+
+        .timeline-track {
             display: flex;
             flex-direction: column;
-            gap: 5px;
-            overflow: hidden;
+            gap: 10px;
         }
 
         .prayer-tile {
-            flex: 1 1 0;
-            min-height: 0;
+            flex: 0 0 auto;
+            height: var(--slot-height, 104px);
+            scroll-snap-align: center;
+            scroll-snap-stop: normal;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 14px;
-            border-radius: 13px;
+            gap: 12px;
+            padding: 0 20px;
+            border-radius: 20px;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
             transition: border-color 0.2s ease, background-color 0.2s ease;
@@ -282,50 +313,59 @@
             border-color: var(--border-control);
         }
 
+        .prayer-tile.tomorrow-row {
+            background: #0e181e;
+            border-color: rgba(245, 158, 11, 0.28);
+        }
+
         .prayer-tile.is-past:not(.is-next) {
-            opacity: 0.46;
+            opacity: 0.62;
         }
 
         .prayer-tile.is-next {
-            background: rgba(7, 94, 84, 0.42);
-            border: 2px solid var(--accent);
+            background: rgba(7, 94, 84, 0.54);
+            border: 2.5px solid var(--accent-bright);
+            box-shadow: 0 0 0 1px rgba(46, 204, 113, 0.25) inset;
             animation: pulse-tile 2.4s ease-in-out infinite;
         }
 
         @keyframes pulse-tile {
-            0%, 100% { border-color: rgba(46, 204, 113, 0.95); }
-            50% { border-color: rgba(46, 204, 113, 0.42); }
+            0%, 100% { border-color: rgba(46, 204, 113, 0.98); }
+            50% { border-color: rgba(46, 204, 113, 0.5); }
         }
 
         .tile-left {
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 8px;
             min-width: 0;
         }
 
         .tile-name {
-            font-size: clamp(0.9rem, 3.6vw, 1.08rem);
-            font-weight: 700;
+            font-size: clamp(1.45rem, 6vw, 2.1rem);
+            font-weight: 800;
+            line-height: 1.05;
             color: var(--text-primary);
         }
 
         .prayer-tile.sunrise .tile-name {
             color: var(--text-muted);
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .pill {
-            font-size: 0.58rem;
-            font-weight: 700;
+            font-size: 0.7rem;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.04em;
-            padding: 2px 6px;
+            letter-spacing: 0.05em;
+            padding: 3px 9px;
             border-radius: 999px;
+            line-height: 1.1;
         }
 
         .pill-next {
-            background: var(--accent);
+            background: var(--accent-bright);
             color: #0b141a;
         }
 
@@ -335,21 +375,23 @@
         }
 
         .pill-muted {
-            background: rgba(245, 158, 11, 0.16);
+            background: rgba(245, 158, 11, 0.2);
             color: #fcd34d;
         }
 
         .pill-tmr {
-            background: rgba(245, 158, 11, 0.18);
-            color: #fcd34d;
+            background: rgba(245, 158, 11, 0.22);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.35);
         }
 
         .tile-time {
             font-family: var(--font-mono);
-            font-size: clamp(1.1rem, 4.4vw, 1.45rem);
-            font-weight: 700;
+            font-size: clamp(1.65rem, 7.2vw, 2.45rem);
+            font-weight: 800;
             color: #ffffff;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.03em;
+            flex-shrink: 0;
         }
 
         .prayer-tile.is-next .tile-time {
@@ -360,44 +402,27 @@
             color: var(--text-muted);
         }
 
-        .tomorrow-header {
-            flex: 0 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 3px 4px 0;
-            font-size: 0.65rem;
+        .recenter-btn {
+            position: sticky;
+            bottom: 10px;
+            float: right;
+            margin-right: 6px;
+            z-index: 15;
+            min-height: 52px;
+            padding: 0 18px;
+            border-radius: 999px;
+            border: 2px solid var(--accent-bright);
+            background: rgba(7, 94, 84, 0.97);
+            color: #ffffff;
+            font-size: 0.88rem;
             font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: #fcd34d;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
         }
 
-        .tomorrow-tile {
-            flex: 1 1 0;
-            min-height: 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 14px;
-            border-radius: 12px;
-            background: #0f181d;
-            border: 1px solid rgba(34, 46, 53, 0.85);
-        }
-
-        .tomorrow-tile.is-next {
-            background: rgba(7, 94, 84, 0.34);
-            border: 2px solid var(--accent);
-        }
-
-        .tomorrow-tile .tile-name {
-            font-size: clamp(0.82rem, 3.2vw, 0.98rem);
-            color: var(--text-secondary);
-        }
-
-        .tomorrow-tile .tile-time {
-            font-size: clamp(0.95rem, 3.8vw, 1.18rem);
-            color: #cbd5e1;
+        .recenter-btn:active {
+            transform: scale(0.96);
         }
 
         /* Active Azan Overlay Banner */
@@ -410,7 +435,7 @@
             z-index: 60;
             background: var(--accent-dark);
             border-bottom: 2px solid var(--accent-bright);
-            padding: 10px 14px;
+            padding: 12px 16px;
             animation: azan-pulse 1.8s ease-in-out infinite;
         }
 
@@ -429,11 +454,11 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
         }
 
         .azan-banner-title {
-            font-size: 0.72rem;
+            font-size: 0.76rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
@@ -441,7 +466,8 @@
         }
 
         .azan-banner-sub {
-            font-size: 0.75rem;
+            font-size: 0.86rem;
+            font-weight: 600;
             color: #d1fae5;
             white-space: nowrap;
             overflow: hidden;
@@ -450,13 +476,14 @@
 
         .btn-stop {
             flex-shrink: 0;
-            padding: 6px 14px;
-            border-radius: 9px;
+            min-height: 52px;
+            padding: 0 20px;
+            border-radius: 12px;
             border: none;
             background: var(--danger);
             color: #ffffff;
-            font-weight: 700;
-            font-size: 0.75rem;
+            font-weight: 800;
+            font-size: 0.9rem;
             cursor: pointer;
         }
 
@@ -464,25 +491,25 @@
         .toast {
             display: none;
             position: fixed;
-            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            bottom: calc(16px + env(safe-area-inset-bottom, 0px));
             left: 50%;
             transform: translateX(-50%);
             z-index: 70;
             background: var(--bg-control);
             border: 1px solid var(--accent);
             color: #ffffff;
-            padding: 8px 14px;
-            border-radius: 12px;
-            font-size: 0.78rem;
-            font-weight: 600;
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-size: 0.86rem;
+            font-weight: 700;
             white-space: nowrap;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
         }
 
         .toast.visible {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
         }
 
         /* Settings Modal */
@@ -491,7 +518,7 @@
             position: fixed;
             inset: 0;
             z-index: 50;
-            background: rgba(0, 0, 0, 0.76);
+            background: rgba(0, 0, 0, 0.78);
             align-items: flex-end;
             justify-content: center;
         }
@@ -509,11 +536,11 @@
 
         .modal-card {
             width: 100%;
-            max-width: 560px;
+            max-width: 580px;
             max-height: 92dvh;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
-            border-radius: 22px 22px 0 0;
+            border-radius: 24px 24px 0 0;
             display: flex;
             flex-direction: column;
             overflow: hidden;
@@ -521,7 +548,7 @@
 
         @media (min-width: 640px) {
             .modal-card {
-                border-radius: 18px;
+                border-radius: 20px;
             }
         }
 
@@ -530,19 +557,19 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 16px;
+            padding: 14px 16px;
             border-bottom: 1px solid var(--border-subtle);
         }
 
         .modal-title {
-            font-size: 1rem;
-            font-weight: 700;
+            font-size: 1.1rem;
+            font-weight: 800;
             color: #ffffff;
             margin: 0;
         }
 
         .modal-sub {
-            font-size: 0.7rem;
+            font-size: 0.76rem;
             color: var(--text-muted);
             margin: 2px 0 0;
         }
@@ -550,7 +577,8 @@
         .modal-body {
             flex: 1 1 auto;
             overflow-y: auto;
-            padding: 14px 16px 20px;
+            -webkit-overflow-scrolling: touch;
+            padding: 14px 16px 24px;
             display: flex;
             flex-direction: column;
             gap: 14px;
@@ -559,15 +587,15 @@
         .panel {
             background: var(--bg-shell);
             border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 12px;
+            border-radius: 16px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
         .panel-title {
-            font-size: 0.7rem;
+            font-size: 0.76rem;
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.06em;
@@ -576,25 +604,30 @@
         }
 
         .btn {
-            padding: 7px 12px;
-            border-radius: 10px;
+            min-height: 52px;
+            padding: 0 16px;
+            border-radius: 14px;
             border: 1px solid var(--border-control);
             background: var(--bg-control);
             color: #ffffff;
-            font-size: 0.76rem;
-            font-weight: 600;
+            font-size: 0.9rem;
+            font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
         }
 
         .btn-primary {
             background: var(--accent);
             border-color: var(--accent-bright);
             color: #0b141a;
-            font-weight: 700;
+            font-weight: 800;
         }
 
         .btn-accent-dark {
@@ -604,52 +637,57 @@
 
         .btn-warn {
             color: #fcd34d;
-            border-color: rgba(245, 158, 11, 0.35);
+            border-color: rgba(245, 158, 11, 0.4);
         }
 
         .row-wrap {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 10px;
             align-items: center;
         }
 
         .grid-3 {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 8px;
+            gap: 10px;
         }
 
         .field label {
             display: block;
-            font-size: 0.66rem;
+            font-size: 0.74rem;
+            font-weight: 600;
             color: var(--text-secondary);
-            margin-bottom: 4px;
+            margin-bottom: 5px;
         }
 
         .field input, .field select {
             width: 100%;
+            min-height: 48px;
             background: var(--bg-surface);
             border: 1px solid var(--border-control);
-            border-radius: 9px;
-            padding: 7px 8px;
+            border-radius: 12px;
+            padding: 8px 10px;
             color: #ffffff;
             font-family: var(--font-mono);
-            font-size: 0.78rem;
+            font-size: 0.9rem;
         }
 
         .check-row {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.78rem;
+            gap: 10px;
+            min-height: 44px;
+            font-size: 0.9rem;
+            font-weight: 600;
             color: var(--text-primary);
             cursor: pointer;
         }
 
         .check-row input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
             accent-color: var(--accent);
         }
 
@@ -657,29 +695,30 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            padding: 6px 8px;
-            border-radius: 10px;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 12px;
             background: var(--bg-surface);
             border: 1px solid var(--border-subtle);
-            font-size: 0.78rem;
+            font-size: 0.92rem;
         }
 
         .prayer-cfg-controls {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 12px;
         }
 
         .prayer-cfg-controls input[type="number"] {
-            width: 64px;
+            width: 72px;
+            min-height: 44px;
             background: var(--bg-shell);
             border: 1px solid var(--border-control);
-            border-radius: 7px;
-            padding: 4px 6px;
+            border-radius: 10px;
+            padding: 6px;
             color: #ffffff;
             font-family: var(--font-mono);
-            font-size: 0.75rem;
+            font-size: 0.9rem;
             text-align: center;
         }
 
@@ -706,7 +745,7 @@
         <span id="toastText">Ready</span>
     </div>
 
-    <!-- Zero-Scroll Main Shell -->
+    <!-- Mobile Shell -->
     <div class="app-shell">
         <!-- Top Bar -->
         <header class="topbar">
@@ -716,28 +755,31 @@
             </div>
             <div class="topbar-actions">
                 <button id="btnMute" type="button" class="icon-btn mute-btn" title="Toggle Mute / Unlock Audio" onclick="toggleMute()">
-                    <svg id="iconUnmuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg id="iconUnmuted" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <path d="M11 5L6 9H2v6h4l5 4V5z"/>
                         <path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
                     </svg>
-                    <svg id="iconMuted" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg id="iconMuted" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <path d="M11 5L6 9H2v6h4l5 4V5z"/>
                         <path d="M23 9l-6 6M17 9l6 6"/>
                     </svg>
+                    <span id="muteLabel" class="icon-btn-label">Sound</span>
                 </button>
                 <button id="headerTestBtn" type="button" class="icon-btn test-btn" title="Test / Stop Azan" onclick="toggleTestAzan()">
-                    <svg id="headerPlayIcon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                    <svg id="headerPlayIcon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M8 5v14l11-7z"/>
                     </svg>
-                    <svg id="headerStopIcon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                    <svg id="headerStopIcon" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
                         <rect x="6" y="6" width="12" height="12" rx="1.5"/>
                     </svg>
+                    <span id="headerTestLabel" class="icon-btn-label">Test</span>
                 </button>
                 <button type="button" class="icon-btn" title="Settings" onclick="openSettings(true)">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                         <circle cx="12" cy="12" r="3"/>
                     </svg>
+                    <span class="icon-btn-label">Setup</span>
                 </button>
             </div>
         </header>
@@ -766,7 +808,7 @@
             <button type="button" onclick="hideStatusBanner()">Dismiss</button>
         </div>
 
-        <!-- Vertical Prayer Tiles + Dynamic Tomorrow Preview -->
+        <!-- Smooth Scrolling 3-Slot Centered Timeline -->
         <main id="tilesViewport" class="tiles-viewport"></main>
     </div>
 
@@ -785,7 +827,7 @@
                 <div class="panel">
                     <h3 class="panel-title">Azan Audio</h3>
                     <div class="row-wrap">
-                        <button id="settingsTestBtn" type="button" class="btn btn-accent-dark" onclick="toggleTestAzan()">Test Azan</button>
+                        <button id="settingsTestBtn" type="button" class="btn btn-accent-dark" style="flex:1;" onclick="toggleTestAzan()">Test Azan</button>
                         <button type="button" class="btn" onclick="stopAzan()">Stop</button>
                         <label class="btn" style="cursor:pointer;">
                             <span id="uploadLabel">Upload MP3</span>
@@ -798,18 +840,18 @@
                         <span>Speak announcement before Azan</span>
                     </label>
                     <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-size:0.74rem;color:var(--text-secondary);width:54px;">Volume</span>
-                        <input id="cfgVolume" type="range" min="0" max="1" step="0.05" value="1" oninput="updateVolume(this.value)" style="flex:1;accent-color:var(--accent);">
-                        <span id="cfgVolumeLabel" style="font-family:var(--font-mono);font-size:0.74rem;width:40px;text-align:right;">100%</span>
+                        <span style="font-size:0.86rem;font-weight:600;color:var(--text-secondary);width:64px;">Volume</span>
+                        <input id="cfgVolume" type="range" min="0" max="1" step="0.05" value="1" oninput="updateVolume(this.value)" style="flex:1;height:36px;accent-color:var(--accent);">
+                        <span id="cfgVolumeLabel" style="font-family:var(--font-mono);font-size:0.86rem;font-weight:700;width:48px;text-align:right;">100%</span>
                     </div>
-                    <div id="audioSourceInfo" style="font-size:0.68rem;color:var(--text-muted);">Source: ./azan.mp3 (fallback chime if missing/blocked)</div>
+                    <div id="audioSourceInfo" style="font-size:0.78rem;color:var(--text-muted);">Source: ./azan.mp3 (fallback chime if missing/blocked)</div>
                 </div>
 
                 <!-- Location & Timezone -->
                 <div class="panel">
-                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                         <h3 class="panel-title">Location &amp; Timezone</h3>
-                        <button type="button" class="btn" style="padding:4px 9px;font-size:0.68rem;color:var(--accent-bright);" onclick="autoDetectLocation()">Auto-Detect GPS</button>
+                        <button type="button" class="btn" style="min-height:44px;padding:0 12px;font-size:0.8rem;color:var(--accent-bright);" onclick="autoDetectLocation()">Auto-Detect GPS</button>
                     </div>
                     <div class="grid-3">
                         <div class="field">
@@ -869,13 +911,13 @@
                 <!-- Per-Prayer Offsets & Azan Toggles -->
                 <div class="panel">
                     <h3 class="panel-title">Offsets (min) &amp; Azan Enabled</h3>
-                    <div id="perPrayerSettings" style="display:flex;flex-direction:column;gap:6px;"></div>
+                    <div id="perPrayerSettings" style="display:flex;flex-direction:column;gap:8px;"></div>
                 </div>
 
                 <!-- Actions -->
                 <div class="row-wrap">
-                    <button type="button" class="btn btn-primary" style="flex:1;padding:10px;" onclick="saveSettingsFromUI()">Save Settings</button>
-                    <button type="button" class="btn btn-warn" style="padding:10px 14px;" onclick="resetToDefaults()">Reset Defaults</button>
+                    <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveSettingsFromUI()">Save Settings</button>
+                    <button type="button" class="btn btn-warn" onclick="resetToDefaults()">Reset Defaults</button>
                 </div>
             </div>
         </div>
@@ -1067,8 +1109,11 @@
         let audioCtx = null;
         let lastTriggeredKey = '';
         let toastTimer = null;
-        let lastTomorrowCount = -1;
         let resizeGuardTimer = null;
+        let centeredPrayerUid = '';
+        let userManualScroll = false;
+        let manualScrollResetTimer = null;
+        let programmaticScroll = false;
 
         function cloneDefaults() {
             return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
@@ -1086,9 +1131,7 @@
                         });
                     }
                 }
-            } catch (err) {
-                // Sandboxed iframe / file:// storage fallback
-            }
+            } catch (err) {}
             return cloneDefaults();
         }
 
@@ -1097,9 +1140,7 @@
                 if (typeof localStorage !== 'undefined') {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
                 }
-            } catch (err) {
-                // Ignore storage errors in restricted contexts
-            }
+            } catch (err) {}
         }
 
         function getEffectiveTz() {
@@ -1140,10 +1181,12 @@
         function updateMuteUI() {
             const unmuted = document.getElementById('iconUnmuted');
             const muted = document.getElementById('iconMuted');
+            const muteLabel = document.getElementById('muteLabel');
             if (unmuted && muted) {
                 unmuted.classList.toggle('hidden', !!config.muted);
                 muted.classList.toggle('hidden', !config.muted);
             }
+            if (muteLabel) muteLabel.textContent = config.muted ? 'Muted' : 'Sound';
             const audio = document.getElementById('azanAudio');
             if (audio) audio.volume = config.muted ? 0 : config.volume;
         }
@@ -1152,10 +1195,12 @@
             const hBtn = document.getElementById('headerTestBtn');
             const pIcon = document.getElementById('headerPlayIcon');
             const sIcon = document.getElementById('headerStopIcon');
+            const hLabel = document.getElementById('headerTestLabel');
             const sBtn = document.getElementById('settingsTestBtn');
             if (hBtn) hBtn.classList.toggle('is-playing', playing);
             if (pIcon) pIcon.classList.toggle('hidden', playing);
             if (sIcon) sIcon.classList.toggle('hidden', !playing);
+            if (hLabel) hLabel.textContent = playing ? 'Stop' : 'Test';
             if (sBtn) sBtn.textContent = playing ? 'Stop Azan' : 'Test Azan';
         }
 
@@ -1370,10 +1415,10 @@
                 const checked = p.isNamaz ? (config.azanEnabled[p.key] !== false ? 'checked' : '') : 'disabled';
                 return `
                     <div class="prayer-cfg-row">
-                        <span style="font-weight:600;">${p.label}</span>
+                        <span style="font-weight:700;">${p.label}</span>
                         <div class="prayer-cfg-controls">
                             <input id="cfgOff_${p.key}" type="number" step="1" value="${off}" title="Offset minutes">
-                            <label class="check-row" style="font-size:0.72rem;">
+                            <label class="check-row" style="min-height:40px;font-size:0.84rem;">
                                 <input id="cfgEn_${p.key}" type="checkbox" ${checked}>
                                 <span>Azan</span>
                             </label>
@@ -1428,8 +1473,7 @@
 
             saveConfig();
             updateMuteUI();
-            lastTomorrowCount = -1;
-            renderFrame();
+            renderFrame(true);
             openSettings(false);
             showToast('Settings saved');
         }
@@ -1438,9 +1482,8 @@
             config = cloneDefaults();
             saveConfig();
             updateMuteUI();
-            lastTomorrowCount = -1;
             openSettings(false);
-            renderFrame();
+            renderFrame(true);
             showToast('Defaults restored');
         }
 
@@ -1460,17 +1503,46 @@
         }
 
         /* =====================================================================
-           5. VERTICAL TILES + GUARDED DYNAMIC TOMORROW PREVIEW
+           5. 3-SLOT CENTERED VERTICAL TIMELINE (TODAY + TOMORROW)
         ===================================================================== */
-        function computeTomorrowCount(viewportHeight) {
-            // 6 today tiles need ~44px each minimum; only add tomorrow rows if height allows
-            const minTodayHeight = 6 * 44 + 5 * 5;
-            const remaining = viewportHeight - minTodayHeight - 24;
-            if (remaining < 42) return 0;
-            return Math.max(0, Math.min(6, Math.floor(remaining / 42)));
+        function applyThreeSlotMetrics(viewport) {
+            const h = viewport.clientHeight || window.innerHeight * 0.62;
+            const gap = 10;
+            const slotHeight = Math.max(82, Math.floor((h - gap * 2) / 3));
+            const pad = Math.max(0, Math.floor((h - slotHeight) / 2));
+            viewport.style.setProperty('--slot-height', slotHeight + 'px');
+            const track = viewport.querySelector('.timeline-track');
+            if (track) {
+                track.style.paddingTop = pad + 'px';
+                track.style.paddingBottom = pad + 'px';
+            }
+            return slotHeight;
         }
 
-        function renderFrame() {
+        function scrollViewportToUid(viewport, uid, smooth) {
+            if (!viewport || !uid) return;
+            const target = viewport.querySelector('[data-uid="' + uid + '"]');
+            if (!target) return;
+            const desiredTop = target.offsetTop - Math.max(0, (viewport.clientHeight - target.offsetHeight) / 2);
+            programmaticScroll = true;
+            viewport.scrollTo({
+                top: Math.max(0, desiredTop),
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+            setTimeout(() => { programmaticScroll = false; }, smooth ? 420 : 120);
+        }
+
+        function recenterOnNext() {
+            userManualScroll = false;
+            clearTimeout(manualScrollResetTimer);
+            const btn = document.getElementById('recenterBtn');
+            if (btn) btn.classList.add('hidden');
+            const viewport = document.getElementById('tilesViewport');
+            scrollViewportToUid(viewport, centeredPrayerUid, true);
+            showToast('Centered on next Namaz');
+        }
+
+        function renderFrame(forceRebuild) {
             const now = new Date();
             const tz = getEffectiveTz();
 
@@ -1521,6 +1593,10 @@
                 nextPrayer = Object.assign({}, PRAY_LIST[0], tmrFajr, { targetSec: (tmrFajr.totalMin + 1440) * 60 });
             }
 
+            const targetUid = isTomorrowTarget ? ('tmr_' + nextPrayer.key) : ('today_' + nextPrayer.key);
+            const uidChanged = centeredPrayerUid !== targetUid;
+            centeredPrayerUid = targetUid;
+
             const diffSec = Math.max(0, nextPrayer.targetSec - nowSec);
             document.getElementById('heroName').textContent = nextPrayer.label;
             document.getElementById('heroTime').textContent = nextPrayer.str;
@@ -1532,12 +1608,10 @@
 
             const viewport = document.getElementById('tilesViewport');
             if (!viewport) return;
-            const rect = viewport.getBoundingClientRect();
-            const viewportH = rect.height > 0 ? rect.height : window.innerHeight * 0.65;
-            const tomorrowCount = computeTomorrowCount(viewportH);
 
             const todayHtml = PRAY_LIST.map(p => {
                 const t = todayTimes[p.key];
+                const uid = 'today_' + p.key;
                 const isNext = !isTomorrowTarget && nextPrayer.key === p.key;
                 const isPast = t.totalMin >= 0 && (t.totalMin * 60 <= nowSec);
                 const cls = [
@@ -1548,7 +1622,7 @@
                 ].filter(Boolean).join(' ');
 
                 return `
-                    <div class="${cls}">
+                    <div class="${cls}" data-uid="${uid}">
                         <div class="tile-left">
                             <span class="tile-name">${p.label}</span>
                             ${isNext ? '<span class="pill pill-next">Next</span>' : ''}
@@ -1560,28 +1634,50 @@
                 `;
             }).join('');
 
-            let tomorrowHtml = '';
-            if (tomorrowCount > 0) {
-                const tmrDate = tomorrow.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-                const rows = PRAY_LIST.slice(0, tomorrowCount).map((p, idx) => {
-                    const t = tomorrowTimes[p.key];
-                    const isNextTmr = isTomorrowTarget && idx === 0;
-                    return `
-                        <div class="tomorrow-tile ${isNextTmr ? 'is-next' : ''}">
-                            <div class="tile-left">
-                                <span class="tile-name">${p.label}</span>
-                                <span class="pill pill-tmr">Tmr</span>
-                                ${isNextTmr ? '<span class="pill pill-next">Next</span>' : ''}
-                            </div>
-                            <span class="tile-time">${t.str}</span>
-                        </div>
-                    `;
-                }).join('');
-                tomorrowHtml = `<div class="tomorrow-header"><span>Tomorrow • ${tmrDate}</span></div>` + rows;
-            }
+            const tomorrowHtml = PRAY_LIST.map(p => {
+                const t = tomorrowTimes[p.key];
+                const uid = 'tmr_' + p.key;
+                const isNext = isTomorrowTarget && p.key === 'fajr';
+                const cls = [
+                    'prayer-tile',
+                    'tomorrow-row',
+                    p.isNamaz ? '' : 'sunrise',
+                    isNext ? 'is-next' : ''
+                ].filter(Boolean).join(' ');
 
-            lastTomorrowCount = tomorrowCount;
-            viewport.innerHTML = todayHtml + tomorrowHtml;
+                return `
+                    <div class="${cls}" data-uid="${uid}">
+                        <div class="tile-left">
+                            <span class="tile-name">${p.label}</span>
+                            <span class="pill pill-tmr">Tomorrow</span>
+                            ${isNext ? '<span class="pill pill-next">Next</span>' : ''}
+                        </div>
+                        <span class="tile-time">${t.str}</span>
+                    </div>
+                `;
+            }).join('');
+
+            const existingTrack = viewport.querySelector('.timeline-track');
+            const signature = todayHtml + '||' + tomorrowHtml;
+            const prevScrollTop = viewport.scrollTop;
+
+            if (forceRebuild || !existingTrack || existingTrack.dataset.sig !== signature) {
+                viewport.innerHTML =
+                    `<div class="timeline-track" data-sig="${encodeURIComponent(signature)}">${todayHtml}${tomorrowHtml}</div>` +
+                    `<button id="recenterBtn" type="button" class="recenter-btn ${userManualScroll ? '' : 'hidden'}" onclick="recenterOnNext()">Center on Next</button>`;
+                applyThreeSlotMetrics(viewport);
+
+                if (userManualScroll && existingTrack) {
+                    programmaticScroll = true;
+                    viewport.scrollTop = prevScrollTop;
+                    setTimeout(() => { programmaticScroll = false; }, 100);
+                } else {
+                    scrollViewportToUid(viewport, targetUid, false);
+                }
+            } else if (uidChanged && !userManualScroll) {
+                applyThreeSlotMetrics(viewport);
+                scrollViewportToUid(viewport, targetUid, true);
+            }
         }
 
         /* =====================================================================
@@ -1592,18 +1688,32 @@
             if (booted) return;
             booted = true;
             updateMuteUI();
-            renderFrame();
-            setInterval(renderFrame, 1000);
+            renderFrame(true);
+            setInterval(() => renderFrame(false), 1000);
 
             const viewport = document.getElementById('tilesViewport');
+            if (viewport) {
+                viewport.addEventListener('scroll', () => {
+                    if (programmaticScroll) return;
+                    userManualScroll = true;
+                    const btn = document.getElementById('recenterBtn');
+                    if (btn) btn.classList.remove('hidden');
+                    clearTimeout(manualScrollResetTimer);
+                    manualScrollResetTimer = setTimeout(() => {
+                        userManualScroll = false;
+                        if (btn) btn.classList.add('hidden');
+                        scrollViewportToUid(viewport, centeredPrayerUid, true);
+                    }, 15000);
+                }, { passive: true });
+            }
+
             if (viewport && typeof ResizeObserver !== 'undefined') {
-                const ro = new ResizeObserver(entries => {
+                const ro = new ResizeObserver(() => {
                     clearTimeout(resizeGuardTimer);
                     resizeGuardTimer = setTimeout(() => {
-                        const h = entries[0] && entries[0].contentRect ? entries[0].contentRect.height : 0;
-                        const nextCount = computeTomorrowCount(h);
-                        if (nextCount !== lastTomorrowCount) {
-                            renderFrame();
+                        applyThreeSlotMetrics(viewport);
+                        if (!userManualScroll) {
+                            scrollViewportToUid(viewport, centeredPrayerUid, false);
                         }
                     }, 120);
                 });
@@ -1611,14 +1721,16 @@
             } else {
                 window.addEventListener('resize', () => {
                     clearTimeout(resizeGuardTimer);
-                    resizeGuardTimer = setTimeout(renderFrame, 120);
+                    resizeGuardTimer = setTimeout(() => {
+                        if (viewport) applyThreeSlotMetrics(viewport);
+                    }, 120);
                 });
             }
         }
 
         window.onerror = function (message) {
             showStatusBanner('Recovered from error: ' + String(message || 'Runtime issue'));
-            try { renderFrame(); } catch (err) {}
+            try { renderFrame(false); } catch (err) {}
             return true;
         };
 
