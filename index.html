@@ -2,384 +2,909 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Namaz & Azan Clock — YimNode Hub</title>
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Inter & JetBrains Mono fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        emeraldDark: '#075e54',
-                        emeraldDeep: '#05443d',
-                        emeraldAccent: '#27ae60',
-                        emeraldBright: '#2ecc71',
-                    }
-                }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Namaz &amp; Azan Clock</title>
+    <style>
+        /* =====================================================================
+           DESIGN TOKENS & ZERO-SCROLL MOBILE-FIRST LAYOUT (NO CDN REQUIRED)
+        ===================================================================== */
+        :root {
+            --bg-shell: #0b141a;
+            --bg-surface: #111b21;
+            --bg-surface-alt: #0e161b;
+            --bg-control: #202c33;
+            --bg-control-hover: #2a3942;
+            --border-subtle: #222e35;
+            --border-control: #2f3d44;
+            --text-primary: #e9edef;
+            --text-secondary: #aebac1;
+            --text-muted: #8696a0;
+            --accent-dark: #075e54;
+            --accent-mid: #064e46;
+            --accent: #27ae60;
+            --accent-bright: #2ecc71;
+            --danger: #dc2626;
+            --warn: #f59e0b;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            max-height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-shell);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 720px;
+            height: 100dvh;
+            max-height: 100dvh;
+            margin: 0 auto;
+            padding:
+                calc(8px + env(safe-area-inset-top, 0px))
+                calc(10px + env(safe-area-inset-right, 0px))
+                calc(8px + env(safe-area-inset-bottom, 0px))
+                calc(10px + env(safe-area-inset-left, 0px));
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .topbar {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 8px 12px;
+        }
+
+        .clock-group {
+            min-width: 0;
+        }
+
+        .clock-time {
+            font-family: var(--font-mono);
+            font-size: clamp(1.35rem, 5.2vw, 1.85rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: 0.04em;
+            color: #ffffff;
+        }
+
+        .clock-date {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border-control);
+            background: var(--bg-control);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        .icon-btn.mute-btn {
+            color: var(--accent-bright);
+        }
+
+        .icon-btn.test-btn {
+            background: var(--accent-dark);
+            border-color: #167a6e;
+            color: #ffffff;
+        }
+
+        .icon-btn.test-btn.is-playing {
+            background: var(--danger);
+            border-color: #ef4444;
+        }
+
+        /* Hero Countdown Banner */
+        .hero {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: linear-gradient(125deg, var(--accent-dark) 0%, var(--accent-mid) 52%, var(--bg-shell) 100%);
+            border: 1px solid rgba(46, 204, 113, 0.32);
+            border-radius: 16px;
+            padding: 9px 14px;
+        }
+
+        .hero-label-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hero-kicker {
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-bright);
+        }
+
+        .badge-tmr {
+            display: none;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 1px 6px;
+            border-radius: 6px;
+            background: rgba(245, 158, 11, 0.22);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.45);
+        }
+
+        .badge-tmr.visible {
+            display: inline-block;
+        }
+
+        .hero-prayer-row {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-top: 1px;
+        }
+
+        .hero-prayer-name {
+            font-size: clamp(1.15rem, 4.5vw, 1.55rem);
+            font-weight: 800;
+            color: #ffffff;
+            line-height: 1.1;
+        }
+
+        .hero-prayer-time {
+            font-family: var(--font-mono);
+            font-size: clamp(0.85rem, 3.2vw, 1.05rem);
+            font-weight: 600;
+            color: #d1fae5;
+        }
+
+        .hero-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .countdown-val {
+            font-family: var(--font-mono);
+            font-size: clamp(1.3rem, 5vw, 1.8rem);
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1;
+            letter-spacing: 0.04em;
+        }
+
+        .tz-label {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: rgba(209, 250, 229, 0.8);
+            margin-top: 3px;
+        }
+
+        /* Non-blocking Inline Status Banner */
+        .status-banner {
+            display: none;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 10px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fde68a;
+            font-size: 0.7rem;
+        }
+
+        .status-banner.visible {
+            display: flex;
+        }
+
+        .status-banner button {
+            border: none;
+            background: transparent;
+            color: #fde68a;
+            font-weight: 700;
+            font-size: 0.7rem;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        /* Tiles Viewport */
+        .tiles-viewport {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            overflow: hidden;
+        }
+
+        .prayer-tile {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            border-radius: 13px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .prayer-tile.sunrise {
+            background: var(--bg-surface-alt);
+            border-style: dashed;
+            border-color: var(--border-control);
+        }
+
+        .prayer-tile.is-past:not(.is-next) {
+            opacity: 0.46;
+        }
+
+        .prayer-tile.is-next {
+            background: rgba(7, 94, 84, 0.42);
+            border: 2px solid var(--accent);
+            animation: pulse-tile 2.4s ease-in-out infinite;
+        }
+
+        @keyframes pulse-tile {
+            0%, 100% { border-color: rgba(46, 204, 113, 0.95); }
+            50% { border-color: rgba(46, 204, 113, 0.42); }
+        }
+
+        .tile-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .tile-name {
+            font-size: clamp(0.9rem, 3.6vw, 1.08rem);
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .prayer-tile.sunrise .tile-name {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .pill {
+            font-size: 0.58rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 2px 6px;
+            border-radius: 999px;
+        }
+
+        .pill-next {
+            background: var(--accent);
+            color: #0b141a;
+        }
+
+        .pill-sun {
+            background: var(--bg-control);
+            color: var(--text-muted);
+        }
+
+        .pill-muted {
+            background: rgba(245, 158, 11, 0.16);
+            color: #fcd34d;
+        }
+
+        .pill-tmr {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+        }
+
+        .tile-time {
+            font-family: var(--font-mono);
+            font-size: clamp(1.1rem, 4.4vw, 1.45rem);
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+        }
+
+        .prayer-tile.is-next .tile-time {
+            color: var(--accent-bright);
+        }
+
+        .prayer-tile.sunrise .tile-time {
+            color: var(--text-muted);
+        }
+
+        .tomorrow-header {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3px 4px 0;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #fcd34d;
+        }
+
+        .tomorrow-tile {
+            flex: 1 1 0;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 14px;
+            border-radius: 12px;
+            background: #0f181d;
+            border: 1px solid rgba(34, 46, 53, 0.85);
+        }
+
+        .tomorrow-tile.is-next {
+            background: rgba(7, 94, 84, 0.34);
+            border: 2px solid var(--accent);
+        }
+
+        .tomorrow-tile .tile-name {
+            font-size: clamp(0.82rem, 3.2vw, 0.98rem);
+            color: var(--text-secondary);
+        }
+
+        .tomorrow-tile .tile-time {
+            font-size: clamp(0.95rem, 3.8vw, 1.18rem);
+            color: #cbd5e1;
+        }
+
+        /* Active Azan Overlay Banner */
+        .azan-banner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            background: var(--accent-dark);
+            border-bottom: 2px solid var(--accent-bright);
+            padding: 10px 14px;
+            animation: azan-pulse 1.8s ease-in-out infinite;
+        }
+
+        .azan-banner.visible {
+            display: block;
+        }
+
+        @keyframes azan-pulse {
+            0%, 100% { background: #075e54; }
+            50% { background: #148f77; }
+        }
+
+        .azan-banner-inner {
+            max-width: 720px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .azan-banner-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #ffffff;
+        }
+
+        .azan-banner-sub {
+            font-size: 0.75rem;
+            color: #d1fae5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-stop {
+            flex-shrink: 0;
+            padding: 6px 14px;
+            border-radius: 9px;
+            border: none;
+            background: var(--danger);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast {
+            display: none;
+            position: fixed;
+            bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 70;
+            background: var(--bg-control);
+            border: 1px solid var(--accent);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+        }
+
+        .toast.visible {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* Settings Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(0, 0, 0, 0.76);
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        @media (min-width: 640px) {
+            .modal-backdrop.open {
+                align-items: center;
+                padding: 16px;
             }
         }
-    </script>
-    <style>
-        body {
-            background-color: #0b141a;
-            color: #e9edef;
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
+
+        .modal-card {
+            width: 100%;
+            max-width: 560px;
+            max-height: 92dvh;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 22px 22px 0 0;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
-        /* Subtle pulsing animation for the next prayer card */
-        @keyframes pulse-border {
-            0%, 100% { border-color: rgba(39, 174, 96, 0.9); box-shadow: 0 0 18px rgba(39, 174, 96, 0.25); }
-            50% { border-color: rgba(46, 204, 113, 0.45); box-shadow: 0 0 8px rgba(39, 174, 96, 0.1); }
+
+        @media (min-width: 640px) {
+            .modal-card {
+                border-radius: 18px;
+            }
         }
-        .next-namaz-card {
-            animation: pulse-border 2.4s infinite ease-in-out;
+
+        .modal-header {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-subtle);
         }
-        /* Active Azan Banner animation */
-        @keyframes azan-glow {
-            0%, 100% { background-color: #075e54; }
-            50% { background-color: #148f77; }
+
+        .modal-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0;
         }
-        .azan-banner-active {
-            animation: azan-glow 1.8s infinite ease-in-out;
+
+        .modal-sub {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin: 2px 0 0;
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #111b21; }
-        ::-webkit-scrollbar-thumb { background: #2a3942; border-radius: 4px; }
+
+        .modal-body {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            padding: 14px 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .panel {
+            background: var(--bg-shell);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .panel-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--accent-bright);
+            margin: 0;
+        }
+
+        .btn {
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border-control);
+            background: var(--bg-control);
+            color: #ffffff;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            border-color: var(--accent-bright);
+            color: #0b141a;
+            font-weight: 700;
+        }
+
+        .btn-accent-dark {
+            background: var(--accent-dark);
+            border-color: #167a6e;
+        }
+
+        .btn-warn {
+            color: #fcd34d;
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+
+        .row-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.66rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-control);
+            border-radius: 9px;
+            padding: 7px 8px;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .check-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent);
+        }
+
+        .prayer-cfg-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 10px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            font-size: 0.78rem;
+        }
+
+        .prayer-cfg-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prayer-cfg-controls input[type="number"] {
+            width: 64px;
+            background: var(--bg-shell);
+            border: 1px solid var(--border-control);
+            border-radius: 7px;
+            padding: 4px 6px;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-align: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between">
-
-    <!-- Active Azaan Playing Banner (Hidden by default) -->
-    <div id="azanBanner" class="hidden fixed top-0 left-0 right-0 z-50 azan-banner-active text-white shadow-2xl border-b-2 border-emeraldBright px-4 py-3">
-        <div class="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <span class="flex h-3.5 w-3.5 relative">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-white"></span>
-                </span>
-                <div>
-                    <p class="font-extrabold text-sm sm:text-base tracking-wide uppercase">AZAAN PLAYING</p>
-                    <p id="azanBannerPrayer" class="text-xs sm:text-sm text-emerald-100 font-medium">It is time for Prayer</p>
-                </div>
+<body>
+    <!-- Active Azan Banner -->
+    <div id="azanBanner" class="azan-banner" role="alert">
+        <div class="azan-banner-inner">
+            <div style="min-width:0;">
+                <div class="azan-banner-title">Azan Playing</div>
+                <div id="azanBannerText" class="azan-banner-sub">It is time for Prayer namaz</div>
             </div>
-            <button onclick="stopAzan()" class="w-full sm:w-auto px-5 py-2 bg-red-600 hover:bg-red-500 active:scale-95 text-white font-bold rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
-                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-                STOP AZAAN
-            </button>
+            <button type="button" class="btn-stop" onclick="stopAzan()">STOP</button>
         </div>
     </div>
 
-    <!-- Main App Container -->
-    <div class="w-full max-w-3xl mx-auto px-3 sm:px-5 pt-4 pb-8 flex-grow">
+    <!-- Toast -->
+    <div id="toast" class="toast" aria-live="polite">
+        <span style="color:var(--accent-bright);">✓</span>
+        <span id="toastText">Ready</span>
+    </div>
 
-        <!-- Header & Navigation Tabs -->
-        <header class="bg-[#111b21] border border-[#222e35] rounded-2xl p-4 mb-4 shadow-xl">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emeraldDark to-emeraldAccent flex items-center justify-center shadow-lg shrink-0">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">Namaz & Azan Clock</h1>
-                        <p class="text-xs text-[#8696a0] flex items-center gap-1.5">
-                            <span id="statusDot" class="inline-block w-2 h-2 rounded-full bg-emeraldAccent"></span>
-                            <span id="headerSubtitle">YimNode Hub • ESP32 Port</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Navigation Tabs -->
-                <nav class="flex bg-[#0b141a] p-1 rounded-xl border border-[#222e35] w-full sm:w-auto">
-                    <button id="tabBtnMain" onclick="switchTab('main')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-emeraldDark text-white shadow">
-                        Namaz Times
-                    </button>
-                    <button id="tabBtnSettings" onclick="switchTab('settings')" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-[#8696a0] hover:text-white">
-                        Settings
-                    </button>
-                </nav>
+    <!-- Zero-Scroll Main Shell -->
+    <div class="app-shell">
+        <!-- Top Bar -->
+        <header class="topbar">
+            <div class="clock-group">
+                <div id="liveClock" class="clock-time">00:00:00</div>
+                <div id="liveDate" class="clock-date">Loading date...</div>
+            </div>
+            <div class="topbar-actions">
+                <button id="btnMute" type="button" class="icon-btn mute-btn" title="Toggle Mute / Unlock Audio" onclick="toggleMute()">
+                    <svg id="iconUnmuted" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                    </svg>
+                    <svg id="iconMuted" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                        <path d="M23 9l-6 6M17 9l6 6"/>
+                    </svg>
+                </button>
+                <button id="headerTestBtn" type="button" class="icon-btn test-btn" title="Test / Stop Azan" onclick="toggleTestAzan()">
+                    <svg id="headerPlayIcon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                    <svg id="headerStopIcon" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                        <rect x="6" y="6" width="12" height="12" rx="1.5"/>
+                    </svg>
+                </button>
+                <button type="button" class="icon-btn" title="Settings" onclick="openSettings(true)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                </button>
             </div>
         </header>
 
-        <!-- Toast / Notification Box (No alert() used) -->
-        <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#202c33] border border-emeraldAccent text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2 transition-all">
-            <span id="toastIcon" class="text-emeraldBright">✓</span>
-            <span id="toastMessage">Message</span>
-        </div>
-
-        <!-- ========================================================= -->
-        <!-- PAGE 1: MAIN NAMAZ TIMES VIEW                             -->
-        <!-- ========================================================= -->
-        <main id="pageMain" class="space-y-4">
-
-            <!-- Clock & Countdown Hero Card -->
-            <section class="bg-gradient-to-br from-[#075e54] via-[#064e46] to-[#0b141a] border border-[#1a7a6d]/60 rounded-2xl p-5 sm:p-6 shadow-2xl text-center relative overflow-hidden">
-                <div class="relative z-10">
-                    <p id="liveDate" class="text-xs sm:text-sm font-medium text-emerald-100/90 uppercase tracking-widest mb-1">Loading date...</p>
-                    <div id="liveClock" class="font-mono text-4xl sm:text-6xl font-bold text-white tracking-wider my-1 drop-shadow">00:00:00</div>
-                    <p id="tzBadge" class="text-[11px] font-mono text-emerald-200/80 mb-4">UTC+0 • Lat: 52.45, Lon: -2.1167</p>
-
-                    <!-- Countdown Box -->
-                    <div class="bg-[#0b141a]/75 backdrop-blur-sm border border-[#27ae60]/40 rounded-xl p-3.5 sm:p-4 max-w-md mx-auto">
-                        <div class="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wider text-emeraldBright mb-1">
-                            <span id="nextNamazLabel">Time till next namaz</span>
-                            <span id="tomorrowBadge" class="hidden px-2 py-0.5 text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full">Tomorrow</span>
-                        </div>
-                        <div id="countdownTimer" class="font-mono text-2xl sm:text-3xl font-bold text-white tracking-widest">--:--:--</div>
-                        <p id="nextNamazDetail" class="text-xs text-[#aebac1] mt-1">Next: -- at --:--</p>
-                    </div>
+        <!-- Hero Countdown -->
+        <section class="hero">
+            <div>
+                <div class="hero-label-row">
+                    <span class="hero-kicker">Next Namaz</span>
+                    <span id="tomorrowBadge" class="badge-tmr">Tomorrow</span>
                 </div>
-            </section>
-
-            <!-- Audio Control Bar -->
-            <section class="bg-[#111b21] border border-[#222e35] rounded-2xl p-3.5 sm:p-4 shadow-lg">
-                <div class="flex flex-wrap items-center justify-between gap-2.5">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button id="btnUnlockAudio" onclick="unlockAudio()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-600/20 text-amber-300 border border-amber-500/40 hover:bg-amber-600/30 transition flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                            <span id="unlockAudioText">Unlock Audio</span>
-                        </button>
-                        <button onclick="testAzan()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emeraldDark hover:bg-emeraldAccent text-white transition flex items-center gap-1.5 shadow">
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            Test Azan
-                        </button>
-                        <button onclick="stopAzan()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#202c33] hover:bg-red-600/80 text-[#e9edef] border border-[#2f3d44] transition flex items-center gap-1.5">
-                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
-                            Stop Azan
-                        </button>
-                    </div>
-
-                    <!-- Upload Custom Azan MP3 -->
-                    <label class="cursor-pointer px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#202c33] hover:bg-[#2a3942] text-emeraldBright border border-[#2f3d44] transition flex items-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                        <span id="customAudioLabel">Custom Azan MP3</span>
-                        <input id="customAudioInput" type="file" accept="audio/*" class="hidden" onchange="handleCustomAudioUpload(event)">
-                    </label>
-                </div>
-                <p id="audioSourceInfo" class="text-[11px] text-[#8696a0] mt-2">Audio Source: Default Online Azan (with offline synthesized chime fallback)</p>
-            </section>
-
-            <!-- Daily Namaz Times Grid -->
-            <section>
-                <div class="flex items-center justify-between px-1 mb-2">
-                    <h2 id="scheduleHeading" class="text-sm font-bold text-[#e9edef] uppercase tracking-wider">Today's Prayer Times</h2>
-                    <span id="scheduleDateTag" class="text-xs font-mono text-[#8696a0]"></span>
-                </div>
-                <div id="prayerCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <!-- Populated dynamically via JS -->
-                </div>
-            </section>
-
-            <!-- Console / Debug Log Toggle -->
-            <section class="bg-[#111b21] border border-[#222e35] rounded-2xl overflow-hidden shadow-lg">
-                <button onclick="toggleDebugPanel()" class="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#1a262d] transition">
-                    <span class="text-xs font-mono font-semibold text-[#8696a0] flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emeraldAccent"></span>
-                        System & Event Log (Debug Console)
-                    </span>
-                    <span id="debugToggleIcon" class="text-xs text-[#8696a0]">▼ Show</span>
-                </button>
-                <div id="debugPanel" class="hidden border-t border-[#222e35] bg-[#0b141a] p-3">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-[10px] uppercase tracking-wider text-[#8696a0] font-mono">Live Events</span>
-                        <button onclick="clearDebugLog()" class="text-[10px] text-amber-400 hover:underline font-mono">Clear</button>
-                    </div>
-                    <div id="debugLogOutput" class="font-mono text-[11px] text-[#aebac1] space-y-1 max-h-40 overflow-y-auto pr-1"></div>
-                </div>
-            </section>
-        </main>
-
-        <!-- ========================================================= -->
-        <!-- PAGE 2: SETTINGS VIEW                                     -->
-        <!-- ========================================================= -->
-        <main id="pageSettings" class="hidden space-y-4">
-            <div class="bg-[#111b21] border border-[#222e35] rounded-2xl p-4 sm:p-5 shadow-xl space-y-5">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#222e35] pb-3">
-                    <div>
-                        <h2 class="text-lg font-bold text-white">Calculation Settings</h2>
-                        <p class="text-xs text-[#8696a0]">Configured with your exact ESP32 <code class="text-emeraldBright">NamazConfig</code> defaults.</p>
-                    </div>
-                    <button onclick="autoDetectLocation()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#202c33] hover:bg-emeraldDark text-emeraldBright hover:text-white border border-emeraldAccent/40 transition flex items-center justify-center gap-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        Auto-Detect Location
-                    </button>
-                </div>
-
-                <!-- Location Settings -->
-                <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-emeraldBright mb-3">Location & Timezone</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">Latitude (<code>lat</code>)</label>
-                            <input id="cfgLat" type="number" step="any" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">Longitude (<code>lon</code>)</label>
-                            <input id="cfgLon" type="number" step="any" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">Timezone Offset (<code>tz</code> hrs)</label>
-                            <input id="cfgTz" type="number" step="0.5" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none font-mono">
-                        </div>
-                    </div>
-                    <label class="flex items-center gap-2.5 mt-3 cursor-pointer select-none">
-                        <input id="cfgAutoTz" type="checkbox" class="w-4 h-4 accent-emeraldAccent rounded">
-                        <span class="text-xs text-[#e9edef]">Auto-detect local BST / DST timezone offset from browser</span>
-                    </label>
-                </div>
-
-                <!-- Calculation Parameters -->
-                <div class="border-t border-[#222e35] pt-4">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-emeraldBright mb-3">Calculation Parameters</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">Method (<code>method</code>)</label>
-                            <select id="cfgMethod" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none">
-                                <option value="0">0 — Jafari (Shia Ithna Ashari)</option>
-                                <option value="1">1 — Karachi (Univ. Islamic Sciences)</option>
-                                <option value="2">2 — ISNA (North America)</option>
-                                <option value="3">3 — MWL (Muslim World League)</option>
-                                <option value="4">4 — Makkah (Umm al-Qura)</option>
-                                <option value="5">5 — Egypt (General Authority)</option>
-                                <option value="6">6 — Custom</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">Asr Juristic (<code>asr</code>)</label>
-                            <select id="cfgAsr" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none">
-                                <option value="0">0 — Shafii / Standard</option>
-                                <option value="1">1 — Hanafi</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">High Latitude Adj. (<code>adj</code>)</label>
-                            <select id="cfgAdj" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none">
-                                <option value="0">0 — None</option>
-                                <option value="1">1 — Midnight</option>
-                                <option value="2">2 — One Seventh</option>
-                                <option value="3">3 — Angle Based</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Custom Overrides -->
-                <div class="border-t border-[#222e35] pt-4">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-emeraldBright mb-3">Custom Overrides (Applied in Method 6)</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">Fajr Angle (<code>fa</code>)</label>
-                            <input id="cfgFa" type="number" step="0.1" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none font-mono">
-                        </div>
-                        <div>
-                            <label class="block text-xs text-[#aebac1] mb-1">Dhuhr Minutes after Solar Noon (<code>dv</code>)</label>
-                            <input id="cfgDv" type="number" step="0.5" class="w-full bg-[#0b141a] border border-[#2a3942] focus:border-emeraldAccent rounded-xl px-3 py-2 text-sm text-white outline-none font-mono">
-                        </div>
-                        <div class="bg-[#0b141a] border border-[#222e35] rounded-xl p-3">
-                            <label class="block text-xs text-[#aebac1] mb-1.5">Maghrib Type (<code>mim</code>) & Value (<code>mv</code>)</label>
-                            <div class="flex gap-2">
-                                <select id="cfgMim" class="w-1/2 bg-[#111b21] border border-[#2a3942] rounded-lg px-2 py-1.5 text-xs text-white outline-none">
-                                    <option value="true">Minutes</option>
-                                    <option value="false">Angle (°)</option>
-                                </select>
-                                <input id="cfgMv" type="number" step="0.1" class="w-1/2 bg-[#111b21] border border-[#2a3942] rounded-lg px-2.5 py-1.5 text-sm text-white outline-none font-mono">
-                            </div>
-                        </div>
-                        <div class="bg-[#0b141a] border border-[#222e35] rounded-xl p-3">
-                            <label class="block text-xs text-[#aebac1] mb-1.5">Isha Type (<code>iim</code>) & Value (<code>iv</code>)</label>
-                            <div class="flex gap-2">
-                                <select id="cfgIim" class="w-1/2 bg-[#111b21] border border-[#2a3942] rounded-lg px-2 py-1.5 text-xs text-white outline-none">
-                                    <option value="false">Angle (°)</option>
-                                    <option value="true">Minutes</option>
-                                </select>
-                                <input id="cfgIv" type="number" step="0.1" class="w-1/2 bg-[#111b21] border border-[#2a3942] rounded-lg px-2.5 py-1.5 text-sm text-white outline-none font-mono">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Action Buttons -->
-                <div class="flex flex-wrap gap-3 pt-2 border-t border-[#222e35]">
-                    <button onclick="saveSettingsFromUI()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-emeraldAccent hover:bg-emeraldBright text-[#0b141a] font-bold text-sm shadow-lg transition">
-                        Save Settings
-                    </button>
-                    <button onclick="resetToDefaults()" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-[#202c33] hover:bg-[#2a3942] text-amber-300 border border-amber-500/30 font-semibold text-sm transition">
-                        Reset to Defaults
-                    </button>
-                </div>
-
-                <!-- Live Preview Table Inside Settings -->
-                <div class="border-t border-[#222e35] pt-4">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-[#aebac1] mb-2">Live Preview — Today's Calculated Times</h3>
-                    <div class="overflow-x-auto rounded-xl border border-[#222e35]">
-                        <table class="w-full text-sm text-left">
-                            <thead class="bg-[#0b141a] text-xs uppercase text-[#8696a0]">
-                                <tr>
-                                    <th class="px-4 py-2">Prayer</th>
-                                    <th class="px-4 py-2 text-right font-mono">Time (24h)</th>
-                                </tr>
-                            </thead>
-                            <tbody id="settingsPreviewBody" class="divide-y divide-[#222e35] bg-[#111b21]">
-                                <!-- Dynamically populated -->
-                            </tbody>
-                        </table>
-                    </div>
+                <div class="hero-prayer-row">
+                    <span id="heroName" class="hero-prayer-name">--</span>
+                    <span id="heroTime" class="hero-prayer-time">--:--</span>
                 </div>
             </div>
-        </main>
+            <div class="hero-right">
+                <div id="countdownVal" class="countdown-val">--:--:--</div>
+                <div id="tzLabel" class="tz-label">UTC+0</div>
+            </div>
+        </section>
 
+        <!-- Non-blocking Inline Status / Fallback Banner -->
+        <div id="statusBanner" class="status-banner">
+            <span id="statusBannerText"></span>
+            <button type="button" onclick="hideStatusBanner()">Dismiss</button>
+        </div>
+
+        <!-- Vertical Prayer Tiles + Dynamic Tomorrow Preview -->
+        <main id="tilesViewport" class="tiles-viewport"></main>
     </div>
 
-    <!-- Footer -->
-    <footer class="text-center text-xs text-[#667781] pb-5 px-4">
-        Pure JS PrayTimes 2.3 Engine • Works 100% Offline • ESP32 <span class="font-mono">NamazConfig</span> Compatible
-    </footer>
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop" onclick="handleBackdropClick(event)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <div>
+                    <h2 class="modal-title">Settings &amp; Azan Audio</h2>
+                    <p class="modal-sub">Offline PrayTimes 2.3 • Saved locally</p>
+                </div>
+                <button type="button" class="btn" onclick="openSettings(false)">Close</button>
+            </div>
+            <div class="modal-body">
+                <!-- Audio Panel -->
+                <div class="panel">
+                    <h3 class="panel-title">Azan Audio</h3>
+                    <div class="row-wrap">
+                        <button id="settingsTestBtn" type="button" class="btn btn-accent-dark" onclick="toggleTestAzan()">Test Azan</button>
+                        <button type="button" class="btn" onclick="stopAzan()">Stop</button>
+                        <label class="btn" style="cursor:pointer;">
+                            <span id="uploadLabel">Upload MP3</span>
+                            <input id="customAudioInput" type="file" accept="audio/*" class="hidden" onchange="handleCustomAudioUpload(event)">
+                        </label>
+                        <button id="btnResetAudio" type="button" class="btn btn-warn hidden" onclick="resetAudioSource()">Use ./azan.mp3</button>
+                    </div>
+                    <label class="check-row">
+                        <input id="cfgSpeak" type="checkbox">
+                        <span>Speak announcement before Azan</span>
+                    </label>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-size:0.74rem;color:var(--text-secondary);width:54px;">Volume</span>
+                        <input id="cfgVolume" type="range" min="0" max="1" step="0.05" value="1" oninput="updateVolume(this.value)" style="flex:1;accent-color:var(--accent);">
+                        <span id="cfgVolumeLabel" style="font-family:var(--font-mono);font-size:0.74rem;width:40px;text-align:right;">100%</span>
+                    </div>
+                    <div id="audioSourceInfo" style="font-size:0.68rem;color:var(--text-muted);">Source: ./azan.mp3 (fallback chime if missing/blocked)</div>
+                </div>
 
-    <!-- Hidden Audio Element -->
-    <audio id="azanAudio" preload="auto" crossorigin="anonymous">
-        <source src="https://www.islamcan.com/audio/adhan/azan2.mp3" type="audio/mpeg">
+                <!-- Location & Timezone -->
+                <div class="panel">
+                    <div style="display:flex;align-items:center;justify-content:space-between;">
+                        <h3 class="panel-title">Location &amp; Timezone</h3>
+                        <button type="button" class="btn" style="padding:4px 9px;font-size:0.68rem;color:var(--accent-bright);" onclick="autoDetectLocation()">Auto-Detect GPS</button>
+                    </div>
+                    <div class="grid-3">
+                        <div class="field">
+                            <label for="cfgLat">Latitude</label>
+                            <input id="cfgLat" type="number" step="any">
+                        </div>
+                        <div class="field">
+                            <label for="cfgLng">Longitude</label>
+                            <input id="cfgLng" type="number" step="any">
+                        </div>
+                        <div class="field">
+                            <label for="cfgTz">TZ (hrs)</label>
+                            <input id="cfgTz" type="number" step="0.5">
+                        </div>
+                    </div>
+                    <label class="check-row">
+                        <input id="cfgAutoTz" type="checkbox">
+                        <span>Auto-detect local timezone / DST from device</span>
+                    </label>
+                </div>
+
+                <!-- Method & High Latitude -->
+                <div class="panel">
+                    <h3 class="panel-title">Calculation Engine</h3>
+                    <div class="grid-3">
+                        <div class="field">
+                            <label for="cfgMethod">Method</label>
+                            <select id="cfgMethod">
+                                <option value="MWL">MWL</option>
+                                <option value="ISNA">ISNA</option>
+                                <option value="Egypt">Egypt</option>
+                                <option value="Makkah">Makkah</option>
+                                <option value="Karachi">Karachi</option>
+                                <option value="Tehran">Tehran</option>
+                                <option value="Jafari">Jafari</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="cfgAsr">Asr Juristic</label>
+                            <select id="cfgAsr">
+                                <option value="1">Standard (1)</option>
+                                <option value="2">Hanafi (2)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="cfgHighLat">High Lat</label>
+                            <select id="cfgHighLat">
+                                <option value="AngleBased">AngleBased</option>
+                                <option value="NightMiddle">NightMiddle</option>
+                                <option value="OneSeventh">OneSeventh</option>
+                                <option value="None">None</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Per-Prayer Offsets & Azan Toggles -->
+                <div class="panel">
+                    <h3 class="panel-title">Offsets (min) &amp; Azan Enabled</h3>
+                    <div id="perPrayerSettings" style="display:flex;flex-direction:column;gap:6px;"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="row-wrap">
+                    <button type="button" class="btn btn-primary" style="flex:1;padding:10px;" onclick="saveSettingsFromUI()">Save Settings</button>
+                    <button type="button" class="btn btn-warn" style="padding:10px 14px;" onclick="resetToDefaults()">Reset Defaults</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Element -->
+    <audio id="azanAudio" preload="none">
+        <source src="./azan.mp3" type="audio/mpeg">
     </audio>
 
     <script>
         /* =====================================================================
-           1. PURE JAVASCRIPT PRAYTIMES 2.3 ENGINE (OFFLINE, SELF-CONTAINED)
-           Supports: Jafari(0), Karachi(1), ISNA(2), MWL(3), Makkah(4),
-                     Egypt(5), Custom(6), Shafii(0)/Hanafi(1),
-                     High-Lat: None(0), Midnight(1), OneSeventh(2), AngleBased(3)
+           1. PURE OFFLINE PRAYTIMES 2.3 ENGINE
         ===================================================================== */
         class PrayTimesEngine {
             constructor() {
                 this.methods = {
-                    0: { name: 'Jafari',  params: { fajr: 16,   isha: 14,   maghrib: 4,     midnight: 'Jafari' } },
-                    1: { name: 'Karachi', params: { fajr: 18,   isha: 18 } },
-                    2: { name: 'ISNA',    params: { fajr: 15,   isha: 15 } },
-                    3: { name: 'MWL',     params: { fajr: 18,   isha: 17 } },
-                    4: { name: 'Makkah',  params: { fajr: 18.5, isha: '90 min' } },
-                    5: { name: 'Egypt',   params: { fajr: 19.5, isha: 17.5 } },
-                    6: { name: 'Custom',  params: { fajr: 14.2, dhuhr: '1 min', maghrib: '8 min', isha: 10.8 } }
+                    MWL:     { name: 'MWL',     params: { fajr: 18,   isha: 17 } },
+                    ISNA:    { name: 'ISNA',    params: { fajr: 15,   isha: 15 } },
+                    Egypt:   { name: 'Egypt',   params: { fajr: 19.5, isha: 17.5 } },
+                    Makkah:  { name: 'Makkah',  params: { fajr: 18.5, isha: '90 min' } },
+                    Karachi: { name: 'Karachi', params: { fajr: 18,   isha: 18 } },
+                    Tehran:  { name: 'Tehran',  params: { fajr: 17.7, isha: 14, maghrib: 4.5, midnight: 'Jafari' } },
+                    Jafari:  { name: 'Jafari',  params: { fajr: 16,   isha: 14, maghrib: 4,   midnight: 'Jafari' } }
                 };
-                this.setting = {
-                    imsak: '10 min',
-                    dhuhr: '0 min',
-                    asr: 'Hanafi',
-                    highLats: 'AngleBased'
-                };
+                this.defaults = { imsak: '10 min', dhuhr: '0 min', maghrib: '0 min', isha: 17 };
                 this.numIterations = 1;
-                this.offset = {};
             }
 
-            // Degree-based trig helpers
             dtr(d) { return (d * Math.PI) / 180.0; }
             rtd(r) { return (r * 180.0) / Math.PI; }
             sin(d) { return Math.sin(this.dtr(d)); }
@@ -387,18 +912,14 @@
             tan(d) { return Math.tan(this.dtr(d)); }
             arcsin(d) { return this.rtd(Math.asin(Math.max(-1, Math.min(1, d)))); }
             arccos(d) { return this.rtd(Math.acos(Math.max(-1, Math.min(1, d)))); }
-            arctan(d) { return this.rtd(Math.atan(d)); }
             arccot(x) { return this.rtd(Math.atan(1 / x)); }
             arctan2(y, x) { return this.rtd(Math.atan2(y, x)); }
-            fix(a, b) {
-                a = a - b * Math.floor(a / b);
-                return a < 0 ? a + b : a;
-            }
+            fix(a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; }
             fixAngle(a) { return this.fix(a, 360); }
             fixHour(a) { return this.fix(a, 24); }
-            evalVal(str) { return 1 * (str + '').split(/[^0-9.+-]/)[0]; }
-            isMin(arg) { return (arg + '').indexOf('min') !== -1; }
-            timeDiff(time1, time2) { return this.fixHour(time2 - time1); }
+            evalVal(str) { return 1 * String(str).split(/[^0-9.+-]/)[0]; }
+            isMin(arg) { return String(arg).indexOf('min') !== -1; }
+            timeDiff(t1, t2) { return this.fixHour(t2 - t1); }
 
             julian(year, month, day) {
                 if (month <= 2) { year -= 1; month += 12; }
@@ -414,24 +935,16 @@
                 const L = this.fixAngle(q + 1.915 * this.sin(g) + 0.020 * this.sin(2 * g));
                 const e = 23.439 - 0.00000036 * D;
                 const RA = this.arctan2(this.cos(e) * this.sin(L), this.cos(L)) / 15.0;
-                const eqt = q / 15.0 - this.fixHour(RA);
-                const decl = this.arcsin(this.sin(e) * this.sin(L));
-                return { declination: decl, equation: eqt };
+                return { declination: this.arcsin(this.sin(e) * this.sin(L)), equation: q / 15.0 - this.fixHour(RA) };
             }
 
-            midDay(time) {
-                const eqt = this.sunPosition(this.jDate + time).equation;
-                return this.fixHour(12 - eqt);
-            }
+            midDay(time) { return this.fixHour(12 - this.sunPosition(this.jDate + time).equation); }
 
-            sunAngleTime(angle, time, direction) {
+            sunAngleTime(angle, time, dir) {
                 const decl = this.sunPosition(this.jDate + time).declination;
                 const noon = this.midDay(time);
-                const t = (1 / 15.0) * this.arccos(
-                    (-this.sin(angle) - this.sin(decl) * this.sin(this.lat)) /
-                    (this.cos(decl) * this.cos(this.lat))
-                );
-                return noon + (direction === 'ccw' ? -t : t);
+                const t = (1 / 15.0) * this.arccos((-this.sin(angle) - this.sin(decl) * this.sin(this.lat)) / (this.cos(decl) * this.cos(this.lat)));
+                return noon + (dir === 'ccw' ? -t : t);
             }
 
             asrTime(factor, time) {
@@ -440,160 +953,99 @@
                 return this.sunAngleTime(angle, time);
             }
 
-            riseSetAngle() {
-                return 0.833;
+            nightPortion(angle, night, highLat) {
+                if (highLat === 'AngleBased') return (1 / 60.0) * angle * night;
+                if (highLat === 'OneSeventh') return (1 / 7.0) * night;
+                return 0.5 * night;
             }
 
-            asrFactor(asrMethod) {
-                return asrMethod === 1 ? 2 : 1; // 1=Hanafi (2), 0=Shafii (1)
+            adjustHLTime(time, base, angle, night, highLat, dir) {
+                const portion = this.nightPortion(angle, night, highLat);
+                const diff = dir === 'ccw' ? this.timeDiff(time, base) : this.timeDiff(base, time);
+                return (isNaN(time) || diff > portion) ? base + (dir === 'ccw' ? -portion : portion) : time;
             }
 
-            nightPortion(angle, night) {
-                const method = this.setting.highLats;
-                let portion = 0.5; // Midnight
-                if (method === 'AngleBased') portion = (1 / 60.0) * angle;
-                if (method === 'OneSeventh') portion = 1 / 7.0;
-                return portion * night;
-            }
-
-            adjustHLTime(time, base, angle, night, direction) {
-                const portion = this.nightPortion(angle, night);
-                const diff = direction === 'ccw' ? this.timeDiff(time, base) : this.timeDiff(base, time);
-                if (isNaN(time) || diff > portion) {
-                    time = base + (direction === 'ccw' ? -portion : portion);
-                }
-                return time;
-            }
-
-            adjustHighLats(times) {
-                const params = this.activeParams;
-                const nightTime = this.timeDiff(times.sunset, times.sunrise);
-                times.imsak   = this.adjustHLTime(times.imsak,   times.sunrise, this.evalVal(params.imsak),   nightTime, 'ccw');
-                times.fajr    = this.adjustHLTime(times.fajr,    times.sunrise, this.evalVal(params.fajr),    nightTime, 'ccw');
-                times.isha    = this.adjustHLTime(times.isha,    times.sunset,  this.evalVal(params.isha),    nightTime);
-                times.maghrib = this.adjustHLTime(times.maghrib, times.sunset,  this.evalVal(params.maghrib), nightTime);
+            adjustHighLats(times, params, highLat) {
+                const night = this.timeDiff(times.sunset, times.sunrise);
+                times.imsak   = this.adjustHLTime(times.imsak,   times.sunrise, this.evalVal(params.imsak),   night, highLat, 'ccw');
+                times.fajr    = this.adjustHLTime(times.fajr,    times.sunrise, this.evalVal(params.fajr),    night, highLat, 'ccw');
+                times.isha    = this.adjustHLTime(times.isha,    times.sunset,  this.evalVal(params.isha),    night, highLat);
+                times.maghrib = this.adjustHLTime(times.maghrib, times.sunset,  this.evalVal(params.maghrib), night, highLat);
                 return times;
             }
 
-            dayPortion(times) {
-                const out = {};
-                for (const i in times) out[i] = times[i] / 24.0;
-                return out;
-            }
-
-            computePrayerTimes(times, asrMethod) {
-                const t = this.dayPortion(times);
-                const p = this.activeParams;
+            computePrayerTimes(times, params, asrFactor) {
+                const t = {};
+                for (const k in times) t[k] = times[k] / 24.0;
                 return {
-                    imsak:   this.sunAngleTime(this.evalVal(p.imsak),   t.imsak, 'ccw'),
-                    fajr:    this.sunAngleTime(this.evalVal(p.fajr),    t.fajr,  'ccw'),
-                    sunrise: this.sunAngleTime(this.riseSetAngle(),     t.sunrise, 'ccw'),
+                    imsak:   this.sunAngleTime(this.evalVal(params.imsak),   t.imsak, 'ccw'),
+                    fajr:    this.sunAngleTime(this.evalVal(params.fajr),    t.fajr,  'ccw'),
+                    sunrise: this.sunAngleTime(0.833,                      t.sunrise, 'ccw'),
                     dhuhr:   this.midDay(t.dhuhr),
-                    asr:     this.asrTime(this.asrFactor(asrMethod),    t.asr),
-                    sunset:  this.sunAngleTime(this.riseSetAngle(),     t.sunset),
-                    maghrib: this.sunAngleTime(this.evalVal(p.maghrib), t.maghrib),
-                    isha:    this.sunAngleTime(this.evalVal(p.isha),    t.isha)
+                    asr:     this.asrTime(asrFactor,                       t.asr),
+                    sunset:  this.sunAngleTime(0.833,                      t.sunset),
+                    maghrib: this.sunAngleTime(this.evalVal(params.maghrib), t.maghrib),
+                    isha:    this.sunAngleTime(this.evalVal(params.isha),    t.isha)
                 };
             }
 
             getTimes(dateObj, cfg, tzOffset) {
                 this.lat = Number(cfg.lat);
-                const lng = Number(cfg.lon);
+                const lng = Number(cfg.lng);
+                const methodKey = this.methods[cfg.method] ? cfg.method : 'MWL';
+                const params = Object.assign({}, this.defaults, this.methods[methodKey].params);
+                const asrFactor = Number(cfg.asrFactor) === 2 ? 2 : 1;
+                const highLat = cfg.highLat || 'AngleBased';
 
-                // Base defaults + method params
-                const methodDef = this.methods[cfg.method] ? this.methods[cfg.method].params : this.methods[6].params;
-                this.activeParams = {
-                    imsak: '10 min',
-                    fajr: 18,
-                    dhuhr: '0 min',
-                    maghrib: '0 min',
-                    isha: 17,
-                    ...methodDef
-                };
-
-                // Apply custom overrides when method == 6 (Custom)
-                if (Number(cfg.method) === 6) {
-                    this.activeParams.fajr = Number(cfg.fa);
-                    this.activeParams.dhuhr = `${Number(cfg.dv)} min`;
-                    this.activeParams.maghrib = cfg.mim ? `${Number(cfg.mv)} min` : Number(cfg.mv);
-                    this.activeParams.isha = cfg.iim ? `${Number(cfg.iv)} min` : Number(cfg.iv);
-                }
-
-                const highLatMap = { 0: 'None', 1: 'Midnight', 2: 'OneSeventh', 3: 'AngleBased' };
-                this.setting.highLats = highLatMap[Number(cfg.adj)] || 'AngleBased';
-
-                const year = dateObj.getFullYear();
-                const month = dateObj.getMonth() + 1;
-                const day = dateObj.getDate();
-
-                this.jDate = this.julian(year, month, day) - lng / (15 * 24);
-
+                this.jDate = this.julian(dateObj.getFullYear(), dateObj.getMonth() + 1, dateObj.getDate()) - lng / (15 * 24);
                 let times = { imsak: 5, fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, sunset: 18, maghrib: 18, isha: 18 };
-                for (let i = 1; i <= this.numIterations; i++) {
-                    times = this.computePrayerTimes(times, Number(cfg.asr));
+                for (let i = 0; i < this.numIterations; i++) {
+                    times = this.computePrayerTimes(times, params, asrFactor);
                 }
+                for (const k in times) times[k] += tzOffset - lng / 15;
+                if (highLat !== 'None') times = this.adjustHighLats(times, params, highLat);
+                if (this.isMin(params.maghrib)) times.maghrib = times.sunset + this.evalVal(params.maghrib) / 60;
+                if (this.isMin(params.isha))    times.isha = times.maghrib + this.evalVal(params.isha) / 60;
 
-                // Adjust times for timezone and longitude
-                for (const k in times) {
-                    times[k] += tzOffset - lng / 15;
-                }
-
-                if (this.setting.highLats !== 'None') {
-                    times = this.adjustHighLats(times);
-                }
-
-                if (this.isMin(this.activeParams.imsak)) {
-                    times.imsak = times.fajr - this.evalVal(this.activeParams.imsak) / 60;
-                }
-                if (this.isMin(this.activeParams.maghrib)) {
-                    times.maghrib = times.sunset + this.evalVal(this.activeParams.maghrib) / 60;
-                }
-                if (this.isMin(this.activeParams.isha)) {
-                    times.isha = times.maghrib + this.evalVal(this.activeParams.isha) / 60;
-                }
-                times.dhuhr += this.evalVal(this.activeParams.dhuhr) / 60;
-
-                // Format to HH:MM and minutes-since-midnight
-                const formatHM = (hrs) => {
-                    if (isNaN(hrs)) return { str: '--:--', h: 0, m: 0, totalMin: -1 };
-                    const totalMin = Math.round(this.fixHour(hrs) * 60) % 1440;
-                    const h = Math.floor(totalMin / 60);
-                    const m = totalMin % 60;
+                const offsets = cfg.offsets || {};
+                const fmt = (hrs, key) => {
+                    if (typeof hrs !== 'number' || isNaN(hrs)) return { str: '--:--', totalMin: -1 };
+                    const off = Number(offsets[key] || 0);
+                    const totalMin = (Math.round(this.fixHour(hrs) * 60) + off + 1440) % 1440;
                     return {
-                        str: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
-                        h, m, totalMin
+                        str: String(Math.floor(totalMin / 60)).padStart(2, '0') + ':' + String(totalMin % 60).padStart(2, '0'),
+                        totalMin: totalMin
                     };
                 };
 
                 return {
-                    fajr:    formatHM(times.fajr),
-                    sunrise: formatHM(times.sunrise),
-                    dhuhr:   formatHM(times.dhuhr),
-                    asr:     formatHM(times.asr),
-                    maghrib: formatHM(times.maghrib),
-                    isha:    formatHM(times.isha)
+                    fajr:    fmt(times.fajr, 'fajr'),
+                    sunrise: fmt(times.sunrise, 'sunrise'),
+                    dhuhr:   fmt(times.dhuhr, 'dhuhr'),
+                    asr:     fmt(times.asr, 'asr'),
+                    maghrib: fmt(times.maghrib, 'maghrib'),
+                    isha:    fmt(times.isha, 'isha')
                 };
             }
         }
 
         /* =====================================================================
-           2. EXACT ESP32 NamazConfig DEFAULT VALUES & STATE
+           2. DEFAULT CONFIG, STATE & SAFE STORAGE
         ===================================================================== */
-        const STORAGE_KEY = 'yimnode_namaz_config_v1';
+        const STORAGE_KEY = 'namaz_azan_clock_v3';
         const DEFAULT_CONFIG = {
-            lat: 52.45,
-            lon: -2.1167,
+            lat: 51.5074,
+            lng: -0.1278,
             tz: 0,
             autoTz: false,
-            method: 6,     // Custom
-            asr: 1,        // Hanafi
-            adj: 3,        // Angle Based
-            fa: 14.2,      // Fajr Angle
-            dv: 1.0,       // Dhuhr Minutes
-            mim: true,     // Maghrib Is Minutes
-            mv: 8.0,       // Maghrib Value
-            iim: false,    // Isha Is Minutes
-            iv: 10.8       // Isha Value
+            method: 'MWL',
+            asrFactor: 1,
+            highLat: 'AngleBased',
+            offsets: { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 },
+            azanEnabled: { fajr: true, sunrise: false, dhuhr: true, asr: true, maghrib: true, isha: true },
+            speakAnnouncement: true,
+            volume: 1.0,
+            muted: false
         };
 
         const PRAY_LIST = [
@@ -607,315 +1059,443 @@
 
         const engine = new PrayTimesEngine();
         let config = loadConfig();
-        let audioUnlocked = false;
-        let lastTriggeredKey = '';
-        let fallbackChimeTimer = null;
-        let audioCtx = null;
         let customAudioUrl = null;
+        let isAzanActive = false;
+        let azanRunId = 0;
+        let speechTimer = null;
+        let chimeInterval = null;
+        let audioCtx = null;
+        let lastTriggeredKey = '';
+        let toastTimer = null;
+        let lastTomorrowCount = -1;
+        let resizeGuardTimer = null;
 
-        /* =====================================================================
-           3. LOGGING & TOAST UTILITIES
-        ===================================================================== */
-        function logEvent(msg, level = 'INFO') {
-            const out = document.getElementById('debugLogOutput');
-            if (!out) return;
-            const now = new Date().toTimeString().split(' ')[0];
-            const color = level === 'WARN' ? 'text-amber-300' : level === 'AZAN' ? 'text-emeraldBright font-bold' : 'text-[#aebac1]';
-            const line = document.createElement('div');
-            line.className = color;
-            line.textContent = `[${now}] [${level}] ${msg}`;
-            out.prepend(line);
+        function cloneDefaults() {
+            return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
         }
 
-        function clearDebugLog() {
-            document.getElementById('debugLogOutput').innerHTML = '';
-        }
-
-        function toggleDebugPanel() {
-            const panel = document.getElementById('debugPanel');
-            const icon = document.getElementById('debugToggleIcon');
-            const isHidden = panel.classList.contains('hidden');
-            panel.classList.toggle('hidden');
-            icon.textContent = isHidden ? '▲ Hide' : '▼ Show';
-        }
-
-        let toastTimeout = null;
-        function showToast(msg, icon = '✓') {
-            const box = document.getElementById('toastBox');
-            document.getElementById('toastMessage').textContent = msg;
-            document.getElementById('toastIcon').textContent = icon;
-            box.classList.remove('hidden');
-            clearTimeout(toastTimeout);
-            toastTimeout = setTimeout(() => box.classList.add('hidden'), 3200);
-        }
-
-        /* =====================================================================
-           4. CONFIG PERSISTENCE & SETTINGS UI
-        ===================================================================== */
         function loadConfig() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    logEvent('Loaded saved settings from localStorage');
-                    return { ...DEFAULT_CONFIG, ...parsed };
+                if (typeof localStorage !== 'undefined') {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        return Object.assign(cloneDefaults(), parsed, {
+                            offsets: Object.assign({}, DEFAULT_CONFIG.offsets, parsed.offsets || {}),
+                            azanEnabled: Object.assign({}, DEFAULT_CONFIG.azanEnabled, parsed.azanEnabled || {})
+                        });
+                    }
                 }
-            } catch (e) {
-                logEvent('Failed to load settings, using ESP32 defaults', 'WARN');
+            } catch (err) {
+                // Sandboxed iframe / file:// storage fallback
             }
-            logEvent('Initialized with exact ESP32 NamazConfig defaults');
-            return { ...DEFAULT_CONFIG };
+            return cloneDefaults();
+        }
+
+        function saveConfig() {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+                }
+            } catch (err) {
+                // Ignore storage errors in restricted contexts
+            }
         }
 
         function getEffectiveTz() {
             if (config.autoTz) {
                 return -new Date().getTimezoneOffset() / 60;
             }
-            return Number(config.tz);
+            const t = Number(config.tz);
+            return isNaN(t) ? 0 : t;
         }
 
-        function populateSettingsUI() {
-            document.getElementById('cfgLat').value = config.lat;
-            document.getElementById('cfgLon').value = config.lon;
-            document.getElementById('cfgTz').value = config.tz;
-            document.getElementById('cfgAutoTz').checked = !!config.autoTz;
-            document.getElementById('cfgMethod').value = config.method;
-            document.getElementById('cfgAsr').value = config.asr;
-            document.getElementById('cfgAdj').value = config.adj;
-            document.getElementById('cfgFa').value = config.fa;
-            document.getElementById('cfgDv').value = config.dv;
-            document.getElementById('cfgMim').value = String(!!config.mim);
-            document.getElementById('cfgMv').value = config.mv;
-            document.getElementById('cfgIim').value = String(!!config.iim);
-            document.getElementById('cfgIv').value = config.iv;
-            updateSettingsPreview();
-        }
-
-        function saveSettingsFromUI() {
-            config = {
-                lat: parseFloat(document.getElementById('cfgLat').value) || 0,
-                lon: parseFloat(document.getElementById('cfgLon').value) || 0,
-                tz: parseFloat(document.getElementById('cfgTz').value) || 0,
-                autoTz: document.getElementById('cfgAutoTz').checked,
-                method: parseInt(document.getElementById('cfgMethod').value, 10),
-                asr: parseInt(document.getElementById('cfgAsr').value, 10),
-                adj: parseInt(document.getElementById('cfgAdj').value, 10),
-                fa: parseFloat(document.getElementById('cfgFa').value) || 0,
-                dv: parseFloat(document.getElementById('cfgDv').value) || 0,
-                mim: document.getElementById('cfgMim').value === 'true',
-                mv: parseFloat(document.getElementById('cfgMv').value) || 0,
-                iim: document.getElementById('cfgIim').value === 'true',
-                iv: parseFloat(document.getElementById('cfgIv').value) || 0
-            };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-            logEvent(`Settings saved (Method ${config.method}, Asr ${config.asr}, Lat ${config.lat}, Lon ${config.lon})`);
-            showToast('Settings saved & recalculated');
-            updateSettingsPreview();
-            tickClock();
-        }
-
-        function resetToDefaults() {
-            config = { ...DEFAULT_CONFIG };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-            populateSettingsUI();
-            logEvent('Restored exact ESP32 NamazConfig defaults');
-            showToast('Reset to ESP32 defaults');
-            tickClock();
-        }
-
-        function autoDetectLocation() {
-            if (!navigator.geolocation) {
-                showToast('Geolocation not supported by browser', '!');
-                return;
+        function showStatusBanner(msg) {
+            const el = document.getElementById('statusBanner');
+            const txt = document.getElementById('statusBannerText');
+            if (el && txt) {
+                txt.textContent = msg;
+                el.classList.add('visible');
             }
-            showToast('Detecting location...', '◎');
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    document.getElementById('cfgLat').value = pos.coords.latitude.toFixed(4);
-                    document.getElementById('cfgLon').value = pos.coords.longitude.toFixed(4);
-                    document.getElementById('cfgTz').value = (-new Date().getTimezoneOffset() / 60);
-                    logEvent(`GPS detected: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`);
-                    showToast('Location detected! Click Save Settings.');
-                },
-                (err) => {
-                    logEvent(`Geolocation error: ${err.message}`, 'WARN');
-                    showToast('Could not detect location', '!');
-                }
-            );
         }
 
-        function updateSettingsPreview() {
-            const tbody = document.getElementById('settingsPreviewBody');
-            const times = engine.getTimes(new Date(), config, getEffectiveTz());
-            tbody.innerHTML = PRAY_LIST.map(p => `
-                <tr class="hover:bg-[#1a262d]">
-                    <td class="px-4 py-2 ${p.isNamaz ? 'font-semibold text-white' : 'text-[#8696a0]'}">${p.label}</td>
-                    <td class="px-4 py-2 text-right font-mono ${p.isNamaz ? 'text-emeraldBright' : 'text-[#8696a0]'}">${times[p.key].str}</td>
-                </tr>
-            `).join('');
+        function hideStatusBanner() {
+            const el = document.getElementById('statusBanner');
+            if (el) el.classList.remove('visible');
         }
 
-        function switchTab(tab) {
-            const isMain = tab === 'main';
-            document.getElementById('pageMain').classList.toggle('hidden', !isMain);
-            document.getElementById('pageSettings').classList.toggle('hidden', isMain);
-
-            document.getElementById('tabBtnMain').className = isMain
-                ? 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-emeraldDark text-white shadow'
-                : 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-[#8696a0] hover:text-white';
-
-            document.getElementById('tabBtnSettings').className = !isMain
-                ? 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition bg-emeraldDark text-white shadow'
-                : 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-semibold transition text-[#8696a0] hover:text-white';
-
-            if (!isMain) updateSettingsPreview();
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const text = document.getElementById('toastText');
+            if (!toast || !text) return;
+            text.textContent = msg;
+            toast.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('visible'), 2400);
         }
 
         /* =====================================================================
-           5. AUDIO ENGINE (UNLOCK, ONLINE MP3, CUSTOM UPLOAD, SYNTH FALLBACK)
+           3. AUDIO, SPEECH ANNOUNCEMENT & TOGGLEABLE TEST/STOP AZAN
         ===================================================================== */
-        function unlockAudio() {
-            try {
-                if (!audioCtx) {
-                    const AudioContext = window.AudioContext || window.webkitAudioContext;
-                    if (AudioContext) audioCtx = new AudioContext();
-                }
-                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        function updateMuteUI() {
+            const unmuted = document.getElementById('iconUnmuted');
+            const muted = document.getElementById('iconMuted');
+            if (unmuted && muted) {
+                unmuted.classList.toggle('hidden', !!config.muted);
+                muted.classList.toggle('hidden', !config.muted);
+            }
+            const audio = document.getElementById('azanAudio');
+            if (audio) audio.volume = config.muted ? 0 : config.volume;
+        }
 
-                const audio = document.getElementById('azanAudio');
-                audio.muted = true;
-                audio.play().then(() => {
-                    audio.pause();
-                    audio.currentTime = 0;
-                    audio.muted = false;
-                    setAudioUnlockedUI();
-                }).catch(() => {
-                    setAudioUnlockedUI();
-                });
-            } catch (e) {
-                setAudioUnlockedUI();
+        function updateTestUI(playing) {
+            const hBtn = document.getElementById('headerTestBtn');
+            const pIcon = document.getElementById('headerPlayIcon');
+            const sIcon = document.getElementById('headerStopIcon');
+            const sBtn = document.getElementById('settingsTestBtn');
+            if (hBtn) hBtn.classList.toggle('is-playing', playing);
+            if (pIcon) pIcon.classList.toggle('hidden', playing);
+            if (sIcon) sIcon.classList.toggle('hidden', !playing);
+            if (sBtn) sBtn.textContent = playing ? 'Stop Azan' : 'Test Azan';
+        }
+
+        function toggleMute() {
+            config.muted = !config.muted;
+            saveConfig();
+            updateMuteUI();
+            if (config.muted) {
+                stopAzan();
+                showToast('Azan muted');
+            } else {
+                try {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!audioCtx && Ctx) audioCtx = new Ctx();
+                    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                } catch (err) {}
+                showToast('Audio unmuted');
             }
         }
 
-        function setAudioUnlockedUI() {
-            audioUnlocked = true;
-            const btn = document.getElementById('btnUnlockAudio');
-            btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emeraldAccent/20 text-emeraldBright border border-emeraldAccent/40 transition flex items-center gap-1.5';
-            document.getElementById('unlockAudioText').textContent = 'Audio Ready';
-            logEvent('Browser audio policy unlocked');
-            showToast('Audio unlocked & ready for Azan');
+        function updateVolume(val) {
+            config.volume = Math.max(0, Math.min(1, parseFloat(val) || 0));
+            const label = document.getElementById('cfgVolumeLabel');
+            if (label) label.textContent = Math.round(config.volume * 100) + '%';
+            const audio = document.getElementById('azanAudio');
+            if (audio) audio.volume = config.muted ? 0 : config.volume;
+            saveConfig();
         }
 
-        function handleCustomAudioUpload(event) {
-            const file = event.target.files[0];
+        function handleCustomAudioUpload(ev) {
+            const file = ev.target && ev.target.files && ev.target.files[0];
             if (!file) return;
-            if (customAudioUrl) URL.revokeObjectURL(customAudioUrl);
+            if (customAudioUrl) {
+                try { URL.revokeObjectURL(customAudioUrl); } catch (err) {}
+            }
             customAudioUrl = URL.createObjectURL(file);
             const audio = document.getElementById('azanAudio');
-            audio.src = customAudioUrl;
-            audio.load();
-            document.getElementById('audioSourceInfo').textContent = `Audio Source: Custom Local File (${file.name})`;
-            document.getElementById('customAudioLabel').textContent = file.name.slice(0, 14) + (file.name.length > 14 ? '…' : '');
-            logEvent(`Loaded custom Azan audio: ${file.name}`);
-            showToast(`Loaded: ${file.name}`);
+            if (audio) {
+                audio.src = customAudioUrl;
+                audio.load();
+            }
+            document.getElementById('uploadLabel').textContent = 'MP3 Loaded';
+            document.getElementById('audioSourceInfo').textContent = 'Source: ' + file.name;
+            document.getElementById('btnResetAudio').classList.remove('hidden');
+            showToast('Loaded ' + file.name);
+        }
+
+        function resetAudioSource() {
+            if (customAudioUrl) {
+                try { URL.revokeObjectURL(customAudioUrl); } catch (err) {}
+                customAudioUrl = null;
+            }
+            const audio = document.getElementById('azanAudio');
+            if (audio) {
+                audio.src = './azan.mp3';
+                audio.load();
+            }
+            const input = document.getElementById('customAudioInput');
+            if (input) input.value = '';
+            document.getElementById('uploadLabel').textContent = 'Upload MP3';
+            document.getElementById('audioSourceInfo').textContent = 'Source: ./azan.mp3 (fallback chime if missing/blocked)';
+            document.getElementById('btnResetAudio').classList.add('hidden');
+            showToast('Reset to ./azan.mp3');
         }
 
         function playFallbackChime() {
+            if (config.muted) return;
+            showStatusBanner('Using synthesized fallback chime (./azan.mp3 unavailable or blocked).');
             try {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (!audioCtx) audioCtx = new AudioContext();
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!audioCtx && Ctx) audioCtx = new Ctx();
+                if (!audioCtx) return;
                 if (audioCtx.state === 'suspended') audioCtx.resume();
-
                 const notes = [523.25, 659.25, 783.99, 1046.5];
-                const playBurst = () => {
+                const burst = () => {
+                    if (!audioCtx || !isAzanActive) return;
+                    const nowCtx = audioCtx.currentTime;
                     notes.forEach((freq, idx) => {
                         const osc = audioCtx.createOscillator();
                         const gain = audioCtx.createGain();
                         osc.type = 'sine';
                         osc.frequency.value = freq;
-                        gain.gain.setValueAtTime(0.001, audioCtx.currentTime + idx * 0.25);
-                        gain.gain.exponentialRampToValueAtTime(0.25, audioCtx.currentTime + idx * 0.25 + 0.06);
-                        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.25 + 0.7);
+                        const t0 = nowCtx + idx * 0.25;
+                        gain.gain.setValueAtTime(0.001, t0);
+                        gain.gain.exponentialRampToValueAtTime(Math.max(0.01, 0.22 * config.volume), t0 + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.65);
                         osc.connect(gain);
                         gain.connect(audioCtx.destination);
-                        osc.start(audioCtx.currentTime + idx * 0.25);
-                        osc.stop(audioCtx.currentTime + idx * 0.25 + 0.75);
+                        osc.start(t0);
+                        osc.stop(t0 + 0.7);
                     });
                 };
-                playBurst();
-                clearInterval(fallbackChimeTimer);
-                fallbackChimeTimer = setInterval(playBurst, 3000);
-                logEvent('Playing synthesized fallback chime', 'AZAN');
-            } catch (e) {
-                logEvent('Fallback audio synthesis failed: ' + e.message, 'WARN');
+                burst();
+                clearInterval(chimeInterval);
+                chimeInterval = setInterval(burst, 3000);
+            } catch (err) {
+                showStatusBanner('Audio playback unavailable in this browser context.');
+            }
+        }
+
+        function playAzanAudioOrChime(runId) {
+            if (runId !== azanRunId || config.muted) return;
+            const audio = document.getElementById('azanAudio');
+            if (!audio) {
+                playFallbackChime();
+                return;
+            }
+            audio.volume = config.volume;
+            audio.currentTime = 0;
+            audio.onended = () => {
+                if (runId === azanRunId) stopAzan();
+            };
+            audio.onerror = () => {
+                if (runId === azanRunId) playFallbackChime();
+            };
+            try {
+                const promise = audio.play();
+                if (promise && typeof promise.catch === 'function') {
+                    promise.catch(() => {
+                        if (runId === azanRunId) playFallbackChime();
+                    });
+                }
+            } catch (err) {
+                playFallbackChime();
             }
         }
 
         function triggerAzan(prayerName) {
-            document.getElementById('azanBanner').classList.remove('hidden');
-            document.getElementById('azanBannerPrayer').textContent = `It is time for ${prayerName} Prayer`;
-            logEvent(`AZAAN TRIGGERED for ${prayerName}`, 'AZAN');
+            if (config.muted) return;
+            stopAzan();
+            isAzanActive = true;
+            const runId = ++azanRunId;
+            updateTestUI(true);
 
-            const audio = document.getElementById('azanAudio');
-            audio.currentTime = 0;
-            audio.muted = false;
-            const playPromise = audio.play();
-            if (playPromise !== undefined) {
-                playPromise.catch((err) => {
-                    logEvent(`Online/MP3 playback blocked or offline (${err.message}), using chime fallback`, 'WARN');
-                    playFallbackChime();
-                });
+            const banner = document.getElementById('azanBanner');
+            const bannerText = document.getElementById('azanBannerText');
+            if (banner) banner.classList.add('visible');
+            if (bannerText) bannerText.textContent = 'It is time for ' + prayerName + ' namaz';
+
+            const canSpeak = config.speakAnnouncement !== false &&
+                ('speechSynthesis' in window) &&
+                typeof SpeechSynthesisUtterance !== 'undefined';
+
+            if (canSpeak) {
+                let started = false;
+                const goAudio = () => {
+                    if (started || runId !== azanRunId) return;
+                    started = true;
+                    clearTimeout(speechTimer);
+                    speechTimer = null;
+                    playAzanAudioOrChime(runId);
+                };
+                try {
+                    window.speechSynthesis.cancel();
+                    const utter = new SpeechSynthesisUtterance('It is time for ' + prayerName + ' namaz');
+                    utter.volume = Math.max(0, Math.min(1, config.volume));
+                    utter.rate = 0.95;
+                    utter.onend = goAudio;
+                    utter.onerror = goAudio;
+                    speechTimer = setTimeout(goAudio, 5500);
+                    window.speechSynthesis.speak(utter);
+                } catch (err) {
+                    goAudio();
+                }
+            } else {
+                playAzanAudioOrChime(runId);
             }
-            audio.onended = () => {
-                stopAzan();
-            };
         }
 
-        function testAzan() {
-            triggerAzan('Test');
+        function toggleTestAzan() {
+            if (isAzanActive) {
+                stopAzan();
+            } else {
+                if (config.muted) {
+                    config.muted = false;
+                    saveConfig();
+                    updateMuteUI();
+                }
+                triggerAzan('Test');
+            }
         }
 
         function stopAzan() {
+            isAzanActive = false;
+            azanRunId++;
+            clearTimeout(speechTimer);
+            speechTimer = null;
+            clearInterval(chimeInterval);
+            chimeInterval = null;
+            try {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            } catch (err) {}
             const audio = document.getElementById('azanAudio');
-            audio.pause();
-            audio.currentTime = 0;
-            clearInterval(fallbackChimeTimer);
-            fallbackChimeTimer = null;
-            document.getElementById('azanBanner').classList.add('hidden');
-            logEvent('Azan stopped');
+            if (audio) {
+                audio.onended = null;
+                audio.onerror = null;
+                try { audio.pause(); audio.currentTime = 0; } catch (err) {}
+            }
+            const banner = document.getElementById('azanBanner');
+            if (banner) banner.classList.remove('visible');
+            updateTestUI(false);
         }
 
         /* =====================================================================
-           6. MAIN CLOCK LOOP & ESP32 TOMORROW-ROLLOVER LOGIC
+           4. SETTINGS MODAL & GPS
         ===================================================================== */
-        let lastRenderedDateStr = '';
+        function buildPerPrayerSettings() {
+            const container = document.getElementById('perPrayerSettings');
+            if (!container) return;
+            container.innerHTML = PRAY_LIST.map(p => {
+                const off = Number(config.offsets[p.key] || 0);
+                const checked = p.isNamaz ? (config.azanEnabled[p.key] !== false ? 'checked' : '') : 'disabled';
+                return `
+                    <div class="prayer-cfg-row">
+                        <span style="font-weight:600;">${p.label}</span>
+                        <div class="prayer-cfg-controls">
+                            <input id="cfgOff_${p.key}" type="number" step="1" value="${off}" title="Offset minutes">
+                            <label class="check-row" style="font-size:0.72rem;">
+                                <input id="cfgEn_${p.key}" type="checkbox" ${checked}>
+                                <span>Azan</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
 
-        function tickClock() {
+        function openSettings(open) {
+            const modal = document.getElementById('settingsModal');
+            if (!modal) return;
+            if (open) {
+                document.getElementById('cfgLat').value = config.lat;
+                document.getElementById('cfgLng').value = config.lng;
+                document.getElementById('cfgTz').value = config.tz;
+                document.getElementById('cfgAutoTz').checked = !!config.autoTz;
+                document.getElementById('cfgMethod').value = config.method;
+                document.getElementById('cfgAsr').value = config.asrFactor;
+                document.getElementById('cfgHighLat').value = config.highLat;
+                document.getElementById('cfgSpeak').checked = config.speakAnnouncement !== false;
+                document.getElementById('cfgVolume').value = config.volume;
+                document.getElementById('cfgVolumeLabel').textContent = Math.round(config.volume * 100) + '%';
+                buildPerPrayerSettings();
+                modal.classList.add('open');
+            } else {
+                modal.classList.remove('open');
+            }
+        }
+
+        function handleBackdropClick(ev) {
+            if (ev.target && ev.target.id === 'settingsModal') openSettings(false);
+        }
+
+        function saveSettingsFromUI() {
+            config.lat = parseFloat(document.getElementById('cfgLat').value) || DEFAULT_CONFIG.lat;
+            config.lng = parseFloat(document.getElementById('cfgLng').value) || DEFAULT_CONFIG.lng;
+            config.tz = parseFloat(document.getElementById('cfgTz').value) || 0;
+            config.autoTz = !!document.getElementById('cfgAutoTz').checked;
+            config.method = document.getElementById('cfgMethod').value;
+            config.asrFactor = parseInt(document.getElementById('cfgAsr').value, 10) || 1;
+            config.highLat = document.getElementById('cfgHighLat').value;
+            config.speakAnnouncement = !!document.getElementById('cfgSpeak').checked;
+            config.volume = parseFloat(document.getElementById('cfgVolume').value) || 0;
+
+            PRAY_LIST.forEach(p => {
+                const offEl = document.getElementById('cfgOff_' + p.key);
+                const enEl = document.getElementById('cfgEn_' + p.key);
+                if (offEl) config.offsets[p.key] = parseInt(offEl.value, 10) || 0;
+                if (p.isNamaz && enEl) config.azanEnabled[p.key] = !!enEl.checked;
+            });
+
+            saveConfig();
+            updateMuteUI();
+            lastTomorrowCount = -1;
+            renderFrame();
+            openSettings(false);
+            showToast('Settings saved');
+        }
+
+        function resetToDefaults() {
+            config = cloneDefaults();
+            saveConfig();
+            updateMuteUI();
+            lastTomorrowCount = -1;
+            openSettings(false);
+            renderFrame();
+            showToast('Defaults restored');
+        }
+
+        function autoDetectLocation() {
+            if (!navigator.geolocation) {
+                showStatusBanner('Geolocation is not supported in this browser.');
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    document.getElementById('cfgLat').value = pos.coords.latitude.toFixed(4);
+                    document.getElementById('cfgLng').value = pos.coords.longitude.toFixed(4);
+                    showToast('GPS coordinates updated');
+                },
+                () => showStatusBanner('Unable to read GPS coordinates.')
+            );
+        }
+
+        /* =====================================================================
+           5. VERTICAL TILES + GUARDED DYNAMIC TOMORROW PREVIEW
+        ===================================================================== */
+        function computeTomorrowCount(viewportHeight) {
+            // 6 today tiles need ~44px each minimum; only add tomorrow rows if height allows
+            const minTodayHeight = 6 * 44 + 5 * 5;
+            const remaining = viewportHeight - minTodayHeight - 24;
+            if (remaining < 42) return 0;
+            return Math.max(0, Math.min(6, Math.floor(remaining / 42)));
+        }
+
+        function renderFrame() {
             const now = new Date();
             const tz = getEffectiveTz();
 
-            // Update Live Date & Clock
-            document.getElementById('liveDate').textContent = now.toLocaleDateString('en-GB', {
-                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-            });
             const hh = String(now.getHours()).padStart(2, '0');
             const mm = String(now.getMinutes()).padStart(2, '0');
             const ss = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('liveClock').textContent = `${hh}:${mm}:${ss}`;
 
-            const tzSign = tz >= 0 ? '+' : '';
-            document.getElementById('tzBadge').textContent =
-                `UTC${tzSign}${tz}${config.autoTz ? ' (Auto)' : ''} • Lat: ${config.lat}, Lon: ${config.lon}`;
+            document.getElementById('liveClock').textContent = hh + ':' + mm + ':' + ss;
+            document.getElementById('liveDate').textContent = now.toLocaleDateString('en-GB', {
+                weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+            });
+            document.getElementById('tzLabel').textContent = 'UTC' + (tz >= 0 ? '+' : '') + tz + (config.autoTz ? ' Auto' : '');
 
-            const nowTotalSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
             const todayTimes = engine.getTimes(now, config, tz);
+            const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            const tomorrowTimes = engine.getTimes(tomorrow, config, tz);
 
-            // Check if current time matches any of the 5 daily Namaz times (at second 00)
+            const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+
+            // Exact-minute Azan trigger
             if (now.getSeconds() === 0) {
-                const triggerKey = `${now.toDateString()}-${hh}:${mm}`;
+                const triggerKey = now.toDateString() + '-' + hh + ':' + mm;
                 if (lastTriggeredKey !== triggerKey) {
                     for (const p of PRAY_LIST) {
-                        if (p.isNamaz && todayTimes[p.key].str === `${hh}:${mm}`) {
+                        if (p.isNamaz && config.azanEnabled[p.key] && todayTimes[p.key].str === hh + ':' + mm) {
                             lastTriggeredKey = triggerKey;
                             triggerAzan(p.label);
                             break;
@@ -924,93 +1504,128 @@
                 }
             }
 
-            // Find next upcoming Namaz (matching ESP32: if ni == -1 || ni > 6 advance day by +1)
+            // Next prayer with tomorrow Fajr rollover
             let nextPrayer = null;
-            let isTomorrow = false;
-
+            let isTomorrowTarget = false;
             for (const p of PRAY_LIST) {
                 if (!p.isNamaz) continue;
-                const pSec = todayTimes[p.key].totalMin * 60;
-                if (pSec > nowTotalSec) {
-                    nextPrayer = { ...p, ...todayTimes[p.key], targetSec: pSec };
+                const t = todayTimes[p.key];
+                if (t && t.totalMin >= 0 && t.totalMin * 60 > nowSec) {
+                    nextPrayer = Object.assign({}, p, t, { targetSec: t.totalMin * 60 });
                     break;
                 }
             }
-
-            let displayDate = now;
-            let displayTimes = todayTimes;
-
             if (!nextPrayer) {
-                // Rollover to tomorrow
-                isTomorrow = true;
-                displayDate = new Date(now);
-                displayDate.setDate(displayDate.getDate() + 1);
-                displayTimes = engine.getTimes(displayDate, config, tz);
-                nextPrayer = {
-                    ...PRAY_LIST[0],
-                    ...displayTimes.fajr,
-                    targetSec: (displayTimes.fajr.totalMin + 1440) * 60
-                };
-                if (lastRenderedDateStr !== displayDate.toDateString()) {
-                    logEvent("All today's Namaz passed — rolled over to Tomorrow's schedule");
-                }
+                isTomorrowTarget = true;
+                const tmrFajr = tomorrowTimes.fajr;
+                nextPrayer = Object.assign({}, PRAY_LIST[0], tmrFajr, { targetSec: (tmrFajr.totalMin + 1440) * 60 });
             }
 
-            lastRenderedDateStr = displayDate.toDateString();
+            const diffSec = Math.max(0, nextPrayer.targetSec - nowSec);
+            document.getElementById('heroName').textContent = nextPrayer.label;
+            document.getElementById('heroTime').textContent = nextPrayer.str;
+            document.getElementById('countdownVal').textContent =
+                String(Math.floor(diffSec / 3600)).padStart(2, '0') + ':' +
+                String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0') + ':' +
+                String(diffSec % 60).padStart(2, '0');
+            document.getElementById('tomorrowBadge').classList.toggle('visible', isTomorrowTarget);
 
-            // Countdown
-            const diffSec = Math.max(0, nextPrayer.targetSec - nowTotalSec);
-            const ch = Math.floor(diffSec / 3600);
-            const cm = Math.floor((diffSec % 3600) / 60);
-            const cs = diffSec % 60;
-            document.getElementById('countdownTimer').textContent =
-                `${String(ch).padStart(2, '0')}:${String(cm).padStart(2, '0')}:${String(cs).padStart(2, '0')}`;
-            document.getElementById('nextNamazDetail').textContent =
-                `Next: ${nextPrayer.label} at ${nextPrayer.str}`;
-            document.getElementById('tomorrowBadge').classList.toggle('hidden', !isTomorrow);
+            const viewport = document.getElementById('tilesViewport');
+            if (!viewport) return;
+            const rect = viewport.getBoundingClientRect();
+            const viewportH = rect.height > 0 ? rect.height : window.innerHeight * 0.65;
+            const tomorrowCount = computeTomorrowCount(viewportH);
 
-            // Schedule heading
-            document.getElementById('scheduleHeading').textContent =
-                isTomorrow ? "Tomorrow's Prayer Times" : "Today's Prayer Times";
-            document.getElementById('scheduleDateTag').textContent =
-                displayDate.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-
-            // Render Prayer Cards
-            const grid = document.getElementById('prayerCardsGrid');
-            grid.innerHTML = PRAY_LIST.map(p => {
-                const t = displayTimes[p.key];
-                const isNext = nextPrayer.key === p.key;
-                const isPast = !isTomorrow && p.isNamaz && (t.totalMin * 60 <= nowTotalSec);
-                const cardClass = isNext
-                    ? 'bg-[#075e54]/35 border-2 border-emeraldAccent next-namaz-card'
-                    : p.isNamaz
-                        ? 'bg-[#111b21] border border-[#222e35]'
-                        : 'bg-[#0f181d] border border-dashed border-[#2a3942] opacity-85';
+            const todayHtml = PRAY_LIST.map(p => {
+                const t = todayTimes[p.key];
+                const isNext = !isTomorrowTarget && nextPrayer.key === p.key;
+                const isPast = t.totalMin >= 0 && (t.totalMin * 60 <= nowSec);
+                const cls = [
+                    'prayer-tile',
+                    p.isNamaz ? '' : 'sunrise',
+                    isNext ? 'is-next' : '',
+                    isPast ? 'is-past' : ''
+                ].filter(Boolean).join(' ');
 
                 return `
-                    <div class="rounded-2xl p-4 flex items-center justify-between transition ${cardClass} ${isPast ? 'opacity-55' : ''}">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm sm:text-base font-bold ${isNext ? 'text-white' : p.isNamaz ? 'text-[#e9edef]' : 'text-[#8696a0]'}">${p.label}</span>
-                                ${isNext ? '<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emeraldAccent text-[#0b141a]">Next</span>' : ''}
-                                ${!p.isNamaz ? '<span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-[#202c33] text-[#8696a0]">Ref</span>' : ''}
-                            </div>
-                            <p class="text-[11px] text-[#8696a0] mt-0.5">${isPast ? 'Completed' : isNext ? (isTomorrow ? 'Tomorrow' : 'Upcoming') : (p.isNamaz ? 'Scheduled' : 'Sunrise')}</p>
+                    <div class="${cls}">
+                        <div class="tile-left">
+                            <span class="tile-name">${p.label}</span>
+                            ${isNext ? '<span class="pill pill-next">Next</span>' : ''}
+                            ${!p.isNamaz ? '<span class="pill pill-sun">Sun</span>' : ''}
+                            ${p.isNamaz && config.azanEnabled[p.key] === false ? '<span class="pill pill-muted">Muted</span>' : ''}
                         </div>
-                        <div class="font-mono text-2xl sm:text-3xl font-bold tracking-tight ${isNext ? 'text-emeraldBright' : p.isNamaz ? 'text-white' : 'text-[#8696a0]'}">
-                            ${t.str}
-                        </div>
+                        <span class="tile-time">${t.str}</span>
                     </div>
                 `;
             }).join('');
+
+            let tomorrowHtml = '';
+            if (tomorrowCount > 0) {
+                const tmrDate = tomorrow.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+                const rows = PRAY_LIST.slice(0, tomorrowCount).map((p, idx) => {
+                    const t = tomorrowTimes[p.key];
+                    const isNextTmr = isTomorrowTarget && idx === 0;
+                    return `
+                        <div class="tomorrow-tile ${isNextTmr ? 'is-next' : ''}">
+                            <div class="tile-left">
+                                <span class="tile-name">${p.label}</span>
+                                <span class="pill pill-tmr">Tmr</span>
+                                ${isNextTmr ? '<span class="pill pill-next">Next</span>' : ''}
+                            </div>
+                            <span class="tile-time">${t.str}</span>
+                        </div>
+                    `;
+                }).join('');
+                tomorrowHtml = `<div class="tomorrow-header"><span>Tomorrow • ${tmrDate}</span></div>` + rows;
+            }
+
+            lastTomorrowCount = tomorrowCount;
+            viewport.innerHTML = todayHtml + tomorrowHtml;
         }
 
-        // Initialize on load
-        window.onload = function () {
-            populateSettingsUI();
-            tickClock();
-            setInterval(tickClock, 1000);
+        /* =====================================================================
+           6. GUARANTEED BOOT SEQUENCE & ERROR GUARD
+        ===================================================================== */
+        let booted = false;
+        function boot() {
+            if (booted) return;
+            booted = true;
+            updateMuteUI();
+            renderFrame();
+            setInterval(renderFrame, 1000);
+
+            const viewport = document.getElementById('tilesViewport');
+            if (viewport && typeof ResizeObserver !== 'undefined') {
+                const ro = new ResizeObserver(entries => {
+                    clearTimeout(resizeGuardTimer);
+                    resizeGuardTimer = setTimeout(() => {
+                        const h = entries[0] && entries[0].contentRect ? entries[0].contentRect.height : 0;
+                        const nextCount = computeTomorrowCount(h);
+                        if (nextCount !== lastTomorrowCount) {
+                            renderFrame();
+                        }
+                    }, 120);
+                });
+                ro.observe(viewport);
+            } else {
+                window.addEventListener('resize', () => {
+                    clearTimeout(resizeGuardTimer);
+                    resizeGuardTimer = setTimeout(renderFrame, 120);
+                });
+            }
+        }
+
+        window.onerror = function (message) {
+            showStatusBanner('Recovered from error: ' + String(message || 'Runtime issue'));
+            try { renderFrame(); } catch (err) {}
+            return true;
         };
+
+        document.addEventListener('DOMContentLoaded', boot);
+        if (document.readyState === 'interactive' || document.readyState === 'complete') {
+            boot();
+        }
     </script>
 </body>
 </html>
